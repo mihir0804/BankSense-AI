@@ -1,5 +1,7 @@
 # BankSense AI | Credit card complaint monitoring
 
+[Open live demo](https://mihir0804.github.io/BankSense-AI/BankSense.html?v=2) · [Read the case study](CASE-STUDY.md) · [Run the private workflow](GUIDE.md)
+
 **Problem statement** — Which companies experienced unexpected jumps in complaints, and which issues should an analyst investigate first?
 
 **Decision supported** — Prioritise a small review queue, inspect supporting counts, and document the next action. The software never contacts a company, changes accounts or makes credit decisions.
