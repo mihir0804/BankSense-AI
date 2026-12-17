@@ -48,6 +48,7 @@ def build(result):
         (root / "template.html")
         .read_text(encoding="utf8")
         .replace("/*ENGINE*/", (root / "engine.js").read_text(encoding="utf8"))
+        .replace("/*ANALYST*/", (root / "analyst.js").read_text(encoding="utf8"))
         .replace("SNAPSHOT_PLACEHOLDER", payload)
     )
     out = root / "BankSense.html"
@@ -58,7 +59,10 @@ def build(result):
 
 
 if __name__ == "__main__":
-    if "--offline" in sys.argv:
+    if "--json" in sys.argv:
+        end=dt.date.today()-dt.timedelta(days=30)
+        print(json.dumps(fetch(end-dt.timedelta(days=83),end)))
+    elif "--offline" in sys.argv:
         build(json.loads((root / "snapshot.json").read_text()))
     else:
         end = (

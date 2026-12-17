@@ -290,6 +290,35 @@
         background: white;
       }
     }
+    #ask {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    #ask input {
+      min-width: 0;
+      flex: 1;
+      font: inherit;
+      border: 1px solid #b4c9d3;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    #dialogue {
+      max-height: 270px;
+      overflow: auto;
+    }
+    #dialogue p {
+      background: #edf6f5;
+      color: #16384b;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+    .prompt {
+      font-size: 13px;
+      margin: 5px 4px 0 0;
+      padding: 6px 10px;
+    }
   </style>
   <header>
     <div class="wrap">
@@ -324,6 +353,28 @@
     </p>
     <div id="message" role="status"></div>
     <div id="metrics" class="metrics"></div>
+    <section class="panel" style="margin-bottom: 16px">
+      <div class="row">
+        <h2>Ask BankSense</h2>
+        <small>Local analyst · full snapshot · no chat data sent</small>
+      </div>
+      <div id="dialogue" aria-live="polite"></div>
+      <form id="ask">
+        <input
+          required
+          maxlength="220"
+          id="question"
+          autocomplete="off"
+          aria-label="Question"
+          placeholder="Ask about a company, spike or forecast…"
+        /><button class="primary">Ask</button>
+      </form>
+      <button class="prompt">Why was Synchrony flagged?</button>
+      <button class="prompt">What should I check next?</button>
+      <button class="prompt">Which model was best?</button>
+      <button class="prompt">Show the highest score</button>
+      <button id="clearChat" class="prompt">Clear chat</button>
+    </section>
     <section class="panel">
       <div class="row">
         <div>
@@ -388,9 +439,9 @@
         </select></label
       >
       <p>
-        Reviews are stored in this browser when supported. Export before
-        changing files or clearing storage. Use only non-sensitive notes. No
-        messages are sent.
+        Offline and public reviews stay in this browser when supported. Private
+        mode saves to PostgreSQL. Export before changing files or clearing
+        storage. Use only non-sensitive notes. No messages are sent.
       </p>
       <button onclick="print()">Print summary</button>
     </details>
@@ -403,7 +454,11 @@
   </main>
   <script>
     /*ENGINE*/
+    /*ANALYST*/
     const data = SNAPSHOT_PLACEHOLDER;
+    const backend = null /*BACKEND*/;
+    let focusId = null;
+
     const $ = (id) => document.getElementById(id),
       fmt = (n) => n.toLocaleString("en-US"),
       dec = (n) => n.toFixed(1),
@@ -428,6 +483,35 @@
     } catch {
       stored = false;
     }
+    if (backend) {
+      notes = backend.reviews;
+      $("threshold").disabled = true;
+      stored = true;
+    }
+    $("ask").onsubmit = (e) => {
+      e.preventDefault();
+      const q = $("question").value.trim();
+      if (!q) return;
+      const reply = analyst.answer(q, r, focusId);
+      focusId = reply.context;
+      const box = $("dialogue"),
+        title = document.createElement("b"),
+        text = document.createElement("p");
+      title.textContent = q;
+      text.textContent = reply.text;
+      box.append(title, text);
+      box.scrollTop = box.scrollHeight;
+      $("question").value = "";
+    };
+    for (const el of document.querySelectorAll(".prompt:not(#clearChat)"))
+      el.onclick = () => {
+        $("question").value = el.textContent;
+        $("ask").requestSubmit();
+      };
+    $("clearChat").onclick = () => {
+      focusId = null;
+      $("dialogue").replaceChildren();
+    };
     const statusOf = (a) => notes[a.id]?.state || "Open";
     function run() {
       r = analyze(data, +$("threshold").value);
@@ -442,6 +526,7 @@
         "Analysis complete • " +
         r.tests.length +
         " company-days checked locally." +
+        (backend ? " Reviews saved in PostgreSQL." : "") +
         (stored ? "" : " Browser storage unavailable. Export before closing.");
       $("source").innerHTML =
         '<a target="_blank" rel="noopener" href="https://www.consumerfinance.gov/data-research/consumer-complaints/">CFPB Consumer Complaint Database</a> · Retrieved ' +
@@ -666,16 +751,40 @@
         '</select><button class="primary" id="save">Save review</button></div><small id="receipt" role="status">' +
         (memo.time ? "Last saved " + esc(memo.time) : "") +
         "</small>";
-      $("save").onclick = () => {
+      $("save").onclick = async () => {
         if ($("action").value === "Closed" && !$("note").value.trim()) {
           $("receipt").textContent = "Add a reason to close this review.";
           return;
         }
-        notes[a.id] = {
+        const decision = {
           state: $("action").value,
           note: $("note").value,
           time: new Date().toISOString(),
         };
+        if (backend) {
+          $("save").disabled = true;
+          try {
+            const res = await fetch("/review", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                run: backend.run,
+                id: a.id,
+                version: memo.version || 0,
+                ...decision,
+              }),
+            });
+            if (!res.ok)
+              throw Error("Save failed. Reload to check the latest version.");
+            notes[a.id] = await res.json();
+            render();
+          } catch (err) {
+            $("message").textContent = err.message;
+            $("save").disabled = false;
+          }
+          return;
+        }
+        notes[a.id] = decision;
         try {
           localStorage.setItem("banksense1", JSON.stringify(notes));
         } catch {

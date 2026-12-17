@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: banksense
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?Run node setup.js}
+      POSTGRES_DB: banksense
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U banksense"]
+      interval: 5s
+      retries: 12
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://banksense:${PG_PASSWORD}@db:5432/banksense
+      BIND_HOST: 0.0.0.0
+      REVIEW_KEY: ${REVIEW_KEY:?Run node setup.js}
+      JOB_KEY: ${JOB_KEY:?Run node setup.js}
+    ports: ["127.0.0.1:8080:8080"]
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.50.14
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      GENERIC_TIMEZONE: Asia/Kolkata
+      TZ: Asia/Kolkata
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Run node setup.js}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      - n8ndata:/home/node/.n8n
+volumes:
+  dbdata:
+  n8ndata:

@@ -12,6 +12,16 @@ On 6 November 2026, Synchrony Financial recorded 59 complaints against a forecas
 
 Across the evaluation window, a four-week weekday average edged out ridge regression for volume planning. The dashboard shows both estimates so reviewers can see when they disagree.
 
+## Try the analyst
+
+Ask **Why was Synchrony flagged?** and then **What should I check next?** In the included snapshot, fee or interest complaints rose to 17 from an average of 6.5 over the four preceding Fridays. The suggested follow-up is to check statement cycles and fee changes. Ask **Which model was best?** to compare the three forecasts.
+
+A browser-based multinomial Naive Bayes classifier trained on short example questions selects one of seven calculations. It supports volume, alerts, issue drivers, next steps, forecasts, model comparison and source coverage. Follow-ups about reasons and actions reuse the last selected alert. Chat uses the full snapshot independently of the chart filter. It can misclassify unfamiliar phrasing. Check the company and date in the answer. There is no external language model or paid API.
+
+## Private automation
+
+[Set up PostgreSQL and n8n](GUIDE.md) to refresh the public data, route flagged company-days to a review queue and keep a versioned decision history. The included n8n workflow produces an operations brief. The public site uses browser storage and has no access to this private database.
+
 ## Run locally
 
 1. Download the repository ZIP and extract it. Open BankSense.html in a desktop browser. No installation, account or API key is needed for the bundled data.
@@ -29,7 +39,7 @@ The online fetch needs Python 3.10+ with no third-party packages. Windows users 
 
 The refresh downloads 84 days ending 30 days ago to allow publication time. It rebuilds the local HTML. Reload the tab. For a dated replay use python refresh.py 2026-11-15. Source revisions may change counts. For offline rebuilding use python refresh.py --offline. Preserve the original ZIP for comparison. A download error stops refresh. The prior HTML remains available.
 
-For unattended use, schedule the two commands in sequence in the extracted folder, running the second only after success. No scheduler is installed. The batch agent ranks alerts, identifies growing issues, selects a recommended check by rules and creates brief.md and tasks.json under runs. Duplicate input and code produce the same run ID and skip rewriting. Overlapping windows can contain the same alert. Use the date and company ID field to reconcile them. Browser review notes stay separate from batch outputs. No outbound notifications are configured.
+For unattended use, schedule the two commands in sequence in the extracted folder, running the second only after success. The optional n8n workflow is a separate path for the private service. The batch agent ranks alerts, identifies growing issues, selects a recommended check by rules and creates brief.md and tasks.json under runs. Duplicate input and code produce the same run ID and skip rewriting. Overlapping windows can contain the same alert. Use the date and company ID field to reconcile them. Browser review notes stay separate from batch outputs. No outbound notifications are configured.
 
 ## Data and method
 

@@ -1,0 +1,121 @@
+{
+  "name": "BankSense daily complaint review",
+  "nodes": [
+    {
+      "id": "23fc24de-c860-4041-b140-7eeaf881ecc9",
+      "name": "Manual review run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9c505b16-f669-4602-bb85-09c780eba35b",
+      "name": "Daily at 8 AM IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        180
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dd3fe772-5fd6-4ca1-9e4f-3fe1f08df079",
+      "name": "Refresh and investigate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://app:8080/jobs/refresh",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 240000
+        }
+      }
+    },
+    {
+      "id": "29a554f8-981c-4cbb-bea2-3c222aad0883",
+      "name": "Prepare analyst brief",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        570,
+        80
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c7018a1b-0f18-4ffd-87c8-d17f8d158de8",
+              "name": "brief",
+              "type": "string",
+              "value": "=Through {{ $json.end }} | {{ $json.complaints }} complaints | {{ $json.alerts }} exceptions | {{ $json.inserted ? 'New batch' : 'Already processed' }} | {{ JSON.stringify($json.top) }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Manual review run": {
+      "main": [
+        [
+          {
+            "node": "Refresh and investigate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily at 8 AM IST": {
+      "main": [
+        [
+          {
+            "node": "Refresh and investigate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh and investigate": {
+      "main": [
+        [
+          {
+            "node": "Prepare analyst brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "active": false,
+  "pinData": {}
+}

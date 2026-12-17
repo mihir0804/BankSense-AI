@@ -1,0 +1,218 @@
+"use strict";
+const guidance =
+  typeof module !== "undefined" ? require("./engine").recommend : recommend;
+// Multinomial Naive Bayes routes questions to fixed calculations.
+// Company names, dates and quantities are resolved separately.
+const analyst = (() => {
+  const examples = {
+    volume:
+      "how many complaints received total count volume cases|number of complaints for company|total records dataset size|which company received most complaints highest volume",
+    spikes:
+      "largest spike highest score worst unusual jump anomaly|show alerts anomalies flagged exceptions spikes|which companies were flagged|how many alerts investigations review queue",
+    reason:
+      "why was flagged reason behind spike|explain increase what caused this jump|main complaint category leading issue driver cause breakdown|why did it rise",
+    next: "what should I check next|recommend action investigate next steps|what can we do recommendation investigate",
+    forecast:
+      "tomorrow forecast next day prediction|predict future complaint volume|expected complaints next day",
+    model:
+      "compare model accuracy error performance baseline|which forecast best method mae ridge regression|how accurate was the model",
+    source:
+      "where does data come from source dates period|what time range coverage snapshot date|when was data collected",
+  };
+  const tokens = (s) =>
+    s
+      .toLowerCase()
+      .match(/[a-z]+/g)
+      ?.filter(
+        (w) =>
+          !"a of the it they did for what how was is i were you in to this show me which are on with tell about and many most do"
+            .split(" ")
+            .includes(w),
+      ) || [];
+  const vocab = new Set(),
+    models = Object.entries(examples).map(([intent, text]) => {
+      const count = new Map(),
+        words = tokens(text);
+      for (const w of words) {
+        vocab.add(w);
+        count.set(w, (count.get(w) || 0) + 1);
+      }
+      return { intent, count, total: words.length };
+    });
+  function classify(q) {
+    const features = tokens(q).filter((w) => vocab.has(w));
+    if (!features.length) return null;
+    let ranks = models.map((m) => ({
+      intent: m.intent,
+      score: features.reduce(
+        (s, w) =>
+          s + Math.log(((m.count.get(w) || 0) + 1) / (m.total + vocab.size)),
+        0,
+      ),
+    }));
+    return ranks.sort((a, b) => b.score - a.score)[0].intent;
+  }
+  const names = [
+    "capital one",
+    "citi",
+    "synchrony",
+    "chase",
+    "bank of america",
+    "american express",
+    "bread financial",
+    "wells fargo",
+    "goldman",
+    "barclays",
+    "bancorp",
+    "transunion",
+    "td bank",
+    "navy federal",
+    "chime",
+    "experian",
+    "clgf",
+  ];
+  function answer(question, r, previous = null) {
+    const q = question
+      .trim()
+      .toLowerCase()
+      .replace(/amex/g, "american express")
+      .replace(/jp morgan|jpmorgan/g, "chase")
+      .replace(/citibank/g, "citi");
+    const matches = r.cohort.filter(
+      ({ b }) =>
+        names.some(
+          (n) =>
+            (b.toLowerCase().includes(n) || (n === "chase" && b.includes("JPMORGAN"))) &&
+            new RegExp("\\b" + n + "\\b").test(q),
+        ) || q.includes(b.toLowerCase()),
+    );
+    const say = (text, context = null) => ({ text, context });
+    const intent = classify(q);
+    if (
+      !intent ||
+      matches.length > 1 ||
+      (!matches.length && /\b(for|at|from|about|of) (?!the |all |this |data|complaints|companies|tomorrow|next |forecast|alerts|these |model|records|cases|our |a |my )\w+/.test(q) && !["source","model"].includes(intent)) ||
+      /\b(stock|invest|fraud|guilty|account number|loan|profits?|personal|customer details|password|salary|rbi|sbi|hdfc|icici)\b/.test(
+        q,
+      )
+    )
+      return say(
+        "Ask about one monitored company, a complaint spike, the forecast, model errors or data coverage. Use a monitored company name or try a suggested question.",
+      );
+    const b = matches[0]?.b;
+    const all = r.alerts.filter((a) => !b || a.b === b);
+    const selected =
+      (!b &&
+        ["reason", "next"].includes(intent) &&
+        previous &&
+        r.alerts.find((a) => a.id === previous)) ||
+      all[0];
+    const range = r.days[56] + " to " + r.days[83];
+    const n = (x) => x.toFixed(1);
+    if (intent === "source")
+      return say(
+        "US CFPB credit card complaints, " +
+          r.days[0] +
+          " to " +
+          r.days[83] +
+          ". We monitor " +
+          r.cohort.length +
+          " of " +
+          r.banks.size +
+          " companies. The last 28 days are scored. Publication can lag.",
+      );
+    if (intent === "model")
+      return say(
+        "Mean absolute error per company-day over " +
+          r.tests.length +
+          " predictions: ridge " +
+          r.mae.toFixed(2) +
+          ", four-week weekday mean " +
+          r.season.toFixed(2) +
+          ", previous week " +
+          r.lag.toFixed(2) +
+          ". Lower is better. These errors do not measure alert precision.",
+      );
+    if (intent === "volume") {
+      const totals = [...r.banks]
+        .map(([name, v]) => [name, v.y.reduce((s, x) => s + x, 0)])
+        .sort((a, b) => b[1] - a[1]);
+      const top = b ? totals.find((x) => x[0] === b) : totals[0];
+      return say(
+        "Across all 84 days, " +
+          top[0] +
+          " received " +
+          top[1].toLocaleString("en-US") +
+          " complaints" +
+          (b ? "" : ", the highest count") +
+          ". All companies combined received " +
+          r.volume.reduce((s, x) => s + x, 0).toLocaleString("en-US") +
+          ". Counts are not adjusted for company size.",
+        b ? selected?.id : null,
+      );
+    }
+    if (intent === "forecast")
+      return say(
+        "For the day after " +
+          r.days[83] +
+          ", ridge estimates " +
+          n(
+            r.next.filter((x) => !b || x.b === b).reduce((s, x) => s + x.n, 0),
+          ) +
+          " complaints for " +
+          (b || "the monitored companies") +
+          ". This forecast is relative to the snapshot.",
+      );
+    if (!selected)
+      return say(
+        "No alerts for " +
+          (b || "this selection") +
+          " at the current cutoff during " +
+          range +
+          ".",
+      );
+    const a = selected,
+      d = a.drivers[0],
+      head = a.b + " · " + a.date + ". ";
+    if (intent === "next")
+      return say(
+        head +
+          guidance(d) +
+          " Verify the cause in internal records before escalation.",
+        a.id,
+      );
+    if (intent === "reason")
+      return say(
+        head +
+          a.actual +
+          " complaints versus " +
+          n(a.expected) +
+          " expected. " +
+          (d
+            ? "“" +
+              d.issue +
+              "” rose to " +
+              d.n +
+              " from " +
+              d.avg.toFixed(2) +
+              " on average over four matching weekdays. This is a lead, not a confirmed cause."
+            : "Review the daily mix."),
+        a.id,
+      );
+    return say(
+      all.length +
+        " flagged company-days during " +
+        range +
+        (b ? " for " + b : "") +
+        ". Highest score: " +
+        head +
+        a.actual +
+        " received versus " +
+        n(a.expected) +
+        " expected. Ask “Why?” to see the leading issue.",
+      a.id,
+    );
+  }
+  return { classify, answer };
+})();
+if (typeof module !== "undefined") module.exports = analyst;

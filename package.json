@@ -1,0 +1,13 @@
+{
+  "name": "banksense-operations",
+  "private": true,
+  "version": "2.0.0",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js && node analyst.test.js",
+    "integration": "node integration.js"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}
