@@ -1,6 +1,6 @@
 # BankSense AI | Credit card complaint monitoring
 
-[Open live demo](https://mihir0804.github.io/BankSense-AI/BankSense.html?v=4) · [Read the case study](CASE-STUDY.md) · [Run the private workflow](GUIDE.md)
+[Open live demo](https://mihir0804.github.io/BankSense-AI/BankSense.html?v=5) · [Read the case study](CASE-STUDY.md) · [Run the private workflow](GUIDE.md)
 **Historical evaluation** · [93,333 complaints across four periods](validation/README.md) · 1,932 company-day forecasts · 45 review flags. The public demo shows the final period.
 
 
@@ -20,13 +20,25 @@ The public dashboard compares a frozen case study with a separately processed n8
 
 On 6 November 2026, Synchrony Financial recorded 59 complaints against a forecast of 33.8. Fees or interest showed the largest increase relative to the prior four Fridays. An analyst could check billing changes and statement cycles before deciding whether to escalate.
 
-Across the evaluation window, a four-week weekday average edged out ridge regression for volume planning. The dashboard shows both estimates so reviewers can see when they disagree.
+The dashboard ranks four forecasting methods by mean absolute error over the last 28 days and uses the winner for the following day. The review queue still uses ridge residuals so historical flags remain comparable.
+
+## Bring your own counts
+
+Under **Complaint activity**, expand **Import data & manage reviews**. Download the sample, or export an Excel worksheet as UTF-8 CSV. Use four columns in order, date (YYYY-MM-DD), company, issue and count. Each row represents one positive integer aggregate for a US credit card complaint category. Exclude names of customers, card numbers, complaint narratives and other personal details.
+
+Supply 84 consecutive days with at least one row per day. Each day, company and issue combination must be unique. A missing combination is treated as zero. At least two companies need 84 complaints each in the first 28 days. Browser safeguards allow 8 MB, 50,000 rows and 500 companies. Keep each record on one line. The importer checks structure and totals but cannot verify your source.
+
+The imported file stays local. Reopen the same CSV after a reload. Save drafts before changing datasets. Use **Back up reviews** and **Restore reviews** to move decisions between browsers. Restore fills missing entries for the same dataset and preserves existing reviews. Backup files contain unencrypted notes.
+
+When closing a case, choose Confirmed, Dismissed or Unclassified. The model panel reports confirmation among labeled closed alerts at the current cutoff. This can be biased by selective review. Neither incident recall nor true causes can be inferred.
 
 ## Try the analyst
 
-Ask **Why was Synchrony flagged?** and then **What should I check next?** In the included snapshot, fee or interest complaints rose to 17 from an average of 6.5 over the four preceding Fridays. The suggested follow-up is to check statement cycles and fee changes. Ask **Which model was best?** to compare the three forecasts.
+Ask **Weekly trend**, **Top issues**, **Busiest day**, **Compare Citi versus Synchrony** or **Complaints 2026-11-01 to 2026-11-06**. Dates refer to the loaded sample. These calculations run locally.
 
-A browser-based multinomial Naive Bayes classifier trained on short example questions selects one of seven calculations. It supports volume, alerts, issue drivers, next steps, forecasts, model comparison and source coverage. Follow-ups about reasons and actions reuse the last selected alert. Chat uses the full snapshot independently of the chart filter. It can misclassify unfamiliar phrasing. Check the company and date in the answer. There is no external language model or paid API.
+Ask **Why was Synchrony flagged?** and then **What should I check next?** In the included snapshot, fee or interest complaints rose to 17 from an average of 6.5 over the four preceding Fridays. The suggested follow-up is to check statement cycles and fee changes. Ask **Which model was best?** to compare the four forecasts.
+
+A browser-based multinomial Naive Bayes classifier trained on short example questions selects one of seven calculations. It supports volume, alerts, issue drivers, next steps, forecasts, model comparison and source coverage. Follow-ups about reasons and actions reuse the last selected alert. Company-specific answers use the selected company unless another is named. Portfolio totals and forecast comparisons cover the full sample. It can misclassify unfamiliar phrasing. Check the company and date in the answer. There is no external language model or paid API.
 
 ## Private automation
 
@@ -49,7 +61,7 @@ The online fetch needs Python 3.10+ with no third-party packages. Windows users 
 
 The refresh downloads 84 days ending 30 days ago to allow publication time. It rebuilds the local HTML. Reload the tab. For a dated replay use python refresh.py 2026-11-15. Source revisions may change counts. For offline rebuilding use python refresh.py --offline. Preserve the original ZIP for comparison. A download error stops refresh. The prior HTML remains available.
 
-For unattended use, schedule the two commands in sequence in the extracted folder, running the second only after success. The optional n8n workflow is a separate path for the private service. The batch agent ranks alerts, identifies growing issues, selects a recommended check by rules and creates brief.md and tasks.json under runs. Duplicate input and code produce the same run ID and skip rewriting. Overlapping windows can contain the same alert. Use the date and company ID field to reconcile them. Browser review notes stay separate from batch outputs. No outbound notifications are configured.
+For unattended use, schedule the two commands in sequence in the extracted folder, running the second only after success. The optional n8n workflow is a separate path for the private service. The batch agent ranks alerts, identifies growing issues, selects a recommended check by rules and creates brief.md and tasks.json under runs. Duplicate input and code produce the same run ID and skip rewriting. Overlapping windows can contain the same alert. Use the date and company ID field to reconcile them. Browser review notes stay separate from batch outputs. The optional private webhook is disabled by default.
 
 ## Data and method
 
@@ -59,7 +71,7 @@ The supplied 24 August through 15 November 2026 snapshot contains 25,956 complai
 
 Review when observed minus predicted is at least five and that excess divided by the square root of max(1, predicted) is at least 2.5. Nine records qualify in the bundled run. Issue contributions are descriptive comparisons against four prior matching weekdays, not causal explanations. This prioritisation score is a heuristic and has no calibrated probability interpretation.
 
-Ridge mean absolute error was 3.52 complaints per company-day compared with 3.46 for the matching weekday average and 4.33 for the previous week. Prefer the weekday average for planning in this window. Evaluate multiple windows and obtain analyst labels before measuring alert precision or claiming operational savings. The replay uses the current snapshot, not historical publication vintages. No real-time bank feed, multi-user access controls or production approval is included.
+Ridge mean absolute error was 3.52 complaints per company-day compared with 3.46 for the matching weekday average and 4.33 for the previous week. The equal blend scored 3.44 in this window. Evaluate multiple windows and obtain analyst labels before measuring alert precision or claiming operational savings. The replay uses the current snapshot, not historical publication vintages. No real-time bank feed, hosted identity service or production approval is included.
 
 ## Verification
 

@@ -12,11 +12,14 @@ CREATE TABLE IF NOT EXISTS bs_reviews (
   note varchar(600) NOT NULL, saved_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY(case_id,version), FOREIGN KEY(run_id,case_id) REFERENCES bs_alerts(run_id,case_id)
 );
+ALTER TABLE bs_reviews ADD COLUMN IF NOT EXISTS reviewer text;
+ALTER TABLE bs_reviews ADD COLUMN IF NOT EXISTS full_note text;
+ALTER TABLE bs_reviews ADD COLUMN IF NOT EXISTS outcome text NOT NULL DEFAULT 'Unclassified' CHECK(outcome IN ('Unclassified','Confirmed','Dismissed'));
 CREATE OR REPLACE VIEW bs_queue AS
  SELECT a.run_id,a.case_id,a.evidence->>'b' AS company,(a.evidence->>'date')::date AS received_on,
  (a.evidence->>'actual')::integer AS observed,(a.evidence->>'expected')::numeric AS predicted,
  a.evidence->'drivers'->0->>'issue' AS leading_issue,coalesce(v.state,'Open') AS status,
- coalesce(v.version,0) AS version, v.saved_at,v.note
+ coalesce(v.version,0) AS version, v.saved_at,v.note,v.reviewer,coalesce(v.full_note,v.note) AS review_text,v.outcome
  FROM bs_alerts a LEFT JOIN LATERAL (
  SELECT * FROM bs_reviews r WHERE r.case_id=a.case_id ORDER BY version DESC LIMIT 1
  ) v ON true;

@@ -29,3 +29,15 @@ if (sync) {
       alert.id,
     );
 }
+assert.match(answer("Top issues", r).text, /Leading issues/);
+assert.match(answer("Weekly trend", r).text, /prior week/);
+assert.match(answer("Busiest day", r).text, /peak day/);
+assert.match(
+  answer("Complaints " + r.days[0], r).text,
+  new RegExp(" · " + r.volume[0] + " complaints"),
+);
+assert.match(answer("Complaints 1998-12-31", r).text, /Choose one date/);
+if (sync && r.cohort.some((a) => a.b.includes("CITI")))
+  assert.match(answer("Compare Citi versus Synchrony", r).text, /Difference/);
+assert(r.next.every((x) => x.plan === x[r.ranking[0][2]]));
+assert(r.tests.every((t) => t.blend === (t.season + t.expected) / 2));

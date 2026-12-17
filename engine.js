@@ -104,6 +104,7 @@ function analyze(data, threshold = 2.5) {
         excess,
         score,
       };
+      row.blend = (expected + row.season) / 2;
       tests.push(row);
       if (score >= threshold && excess >= 5) {
         const drivers = [...a.issues]
@@ -122,8 +123,26 @@ function analyze(data, threshold = 2.5) {
   alerts.sort((a, b) => b.score - a.score);
   const mae = (k) => mean(tests.map((r) => Math.abs(r[k] - r.actual)));
   const w = fit(84),
-    next = cohort.map((a) => ({ b: a.b, n: predict(w, a.y, 84) }));
+    next = cohort.map((a) => ({
+      b: a.b,
+      n: predict(w, a.y, 84),
+      weekday: season(a.y, 84),
+      last: a.y[77],
+    }));
+  const ranking = [
+    ["Ridge", mae("expected"), "n"],
+    ["Weekday mean", mae("season"), "weekday"],
+    ["Previous week", mae("lag"), "last"],
+    ["50/50 blend", mae("blend"), "blend"],
+  ].sort((a, b) => a[1] - b[1]);
+  for (const a of next) {
+    a.blend = (a.n + a.weekday) / 2;
+    a.plan = a[ranking[0][2]];
+  }
   return {
+    ranking,
+    custom: !!data.custom,
+    blend: mae("blend"),
     days,
     volume,
     cohort,

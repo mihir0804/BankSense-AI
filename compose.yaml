@@ -19,6 +19,8 @@ services:
     environment:
       DATABASE_URL: postgres://banksense:${PG_PASSWORD}@db:5432/banksense
       BIND_HOST: 0.0.0.0
+      ALERT_WEBHOOK: ${ALERT_WEBHOOK:-}
+      REVIEW_USERS: ${REVIEW_USERS:-}
       REVIEW_KEY: ${REVIEW_KEY:?Run node setup.js}
       JOB_KEY: ${JOB_KEY:?Run node setup.js}
     ports: ["127.0.0.1:8080:8080"]

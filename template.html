@@ -840,6 +840,7 @@
     #walk img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .65s ease}
     @media(hover:hover) and (prefers-reduced-motion:no-preference){#walk>div:hover img{transform:scale(1.045)}}
     @media(max-width:760px){#intro::before{background-position:52% top}#walk{gap:14px}#walk figure{aspect-ratio:2.15}}
+  [hidden]{display:none!important} #dialogue,#spot,#evidence,.case,#fileStatus{overflow-wrap:anywhere} #company{max-width:100%} #compare .mini{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
   </style>
   <header>
     <div class="wrap">
@@ -865,7 +866,7 @@
     <div class="wrap">
       <div>
         <span class="eyebrow"
-          >US credit cards &nbsp; / &nbsp; Complaint intelligence</span
+          >Credit cards &nbsp; / &nbsp; Complaint intelligence</span
         >
         <h1>Which complaints<br />need a <em>closer look?</em></h1>
         <p>
@@ -899,6 +900,16 @@
       </div>
     </div>
     <div id="message" role="status"></div>
+    <details id="workspace" hidden>
+      <summary>Import data &amp; manage reviews</summary>
+      <p>Use aggregate credit card complaints only. Export Excel as CSV with columns date (YYYY-MM-DD), company, issue, count. Include 84 consecutive days and at least two companies with 84 complaints each in the first 28 days. Use one positive count per day, company and issue. Missing combinations count as zero.</p>
+      <div class="row"><button id="sample">Download sample CSV</button><button class="primary" id="upload">Import CSV</button><button hidden id="returnCase">Return to case study</button></div>
+      <input id="csvFile" type="file" accept=".csv" hidden>
+      <input id="restoreFile" type="file" accept=".json" hidden>
+      <p>Files stay on this device. Review backups restore missing entries for the same dataset. Keep personal information out of files and notes.</p>
+      <div class="row"><button id="backup">Back up reviews</button><button id="restore">Restore reviews</button></div>
+      <p id="fileStatus" role="status"></p>
+    </details>
     <div id="metrics" class="metrics"></div>
     <section class="panel">
       <div class="row">
@@ -975,7 +986,7 @@
       <form id="ask">
         <input
           required
-          maxlength="220"
+          
           id="question"
           autocomplete="off"
           aria-label="Question"
@@ -986,16 +997,20 @@
       <button class="prompt">What should I check next?</button>
       <button class="prompt">Which model was best?</button>
       <button class="prompt">Show the highest score</button>
+      <button class="prompt">Weekly trend</button>
+      <button class="prompt">Top issues</button>
+      <button class="prompt">Busiest day</button>
       <button id="clearChat" class="prompt">Clear chat</button>
     </section>
     <details id="method" open>
       <summary>Model performance and decision</summary>
-      <div id="compare"></div>
+      <div id="compare"></div><p id="quality" role="status"></p>
       <button id="download">Download daily estimates CSV</button>
     </details>
     <details>
-      <summary>Data source, limits and controls</summary>
+      <summary>Data source and review controls</summary>
       <p id="source"></p>
+      <p id="dailyReports" hidden><a href="https://github.com/mihir0804/BankSense-AI/actions/workflows/complaints.yml" target="_blank" rel="noopener">View scheduled reports ↗</a> · Open a successful run and download the report with a GitHub account. The dashboard snapshots stay fixed.</p>
       <p>
         This retrospective analysis uses complaint receipt dates. CFPB
         publication can lag, and the data may change. These records do not
@@ -1022,7 +1037,7 @@
       <p>
         Offline and public reviews stay in this browser when supported. Private
         mode saves to PostgreSQL. Export before changing files or clearing
-        storage. Use only non-sensitive notes. No messages are sent.
+        storage. Use only non-sensitive notes. The dashboard never sends your notes to a messaging service.
       </p>
       <button onclick="print()">Print summary</button>
     </details>
@@ -1226,7 +1241,7 @@
     function run() {
       r = analyze(data, +$("threshold").value);
       $("range").textContent =
-        "Snapshot  /  " +
+        (data.custom?"Local CSV  /  ":"Snapshot  /  ") +
         date(r.days[0]) +
         " – " +
         date(r.days[83]) +
@@ -1236,7 +1251,7 @@
         "Analysis complete • " +
         r.tests.length +
         " company-days checked locally." +
-        (backend ? " Reviews saved in PostgreSQL." : "") +
+        (backend ? " PostgreSQL · "+backend.actor+" ("+backend.role+")." : "") +
         (stored ? "" : " Browser storage unavailable. Export before closing.");
       $("source").innerHTML =
         '<a target="_blank" rel="noopener" href="https://www.consumerfinance.gov/data-research/consumer-complaints/">CFPB Consumer Complaint Database</a> · Retrieved ' +
@@ -1244,6 +1259,8 @@
         ' · <a href="' +
         esc(data.source) +
         '">Original CSV</a>';
+      if(data.custom)$("source").textContent="Local CSV · User-supplied aggregates. Source and completeness are unverified.";
+      document.querySelector(".prompt").textContent=data.custom?"Show alerts":"Why was Synchrony flagged?";
       $("dates").textContent =
         "Evaluation window · " +
         date(r.days[56]) +
@@ -1256,6 +1273,7 @@
           ["Ridge regression", r.mae],
           ["4-week weekday mean", r.season],
           ["Previous week", r.lag],
+          ["50/50 blend",r.blend],
         ]
           .map(
             ([k, v]) =>
@@ -1263,12 +1281,8 @@
           )
           .join("") +
         "</div><p>" +
-        (r.mae <= Math.min(r.season, r.lag)
-          ? "Ridge had the lowest error."
-          : "The " +
-            (r.season <= r.lag ? "four-week weekday mean" : "previous week") +
-            " was more accurate. Prefer it for volume planning.") +
-        " The queue uses ridge residuals for investigation. No verified incident labels are available to measure alert precision.</p>";
+        r.ranking[0][0]+" had the lowest error in this period and supplies the next-day plan. The blend averages ridge and weekday estimates equally." +
+        " The queue uses ridge residuals for investigation. The source supplies no verified incident labels.</p>";
       spotIndex = 0;
       spotlight();
       render();
@@ -1281,6 +1295,9 @@
             $("state").value === "All statuses" ||
             statusOf(a) === $("state").value,
         );
+      const labeled=r.alerts.map(a=>notes[a.id]).filter(v=>v?.state==="Closed"&&["Confirmed","Dismissed"].includes(v.outcome));
+      const confirmed=labeled.filter(v=>v.outcome==="Confirmed").length;
+      $("quality").textContent="Review outcomes · "+labeled.length+" of "+r.alerts.length+" alerts labeled. "+(labeled.length?confirmed+" confirmed ("+(100*confirmed/labeled.length).toFixed(1)+"% of labeled alerts). Results reflect reviewer judgments only.":"Close a case with an outcome to track the confirmation rate.");
       $("metrics").innerHTML = [
         [
           "Source complaints",
@@ -1406,8 +1423,8 @@
           };
         });
       $("forecast").textContent =
-        "Day after snapshot · ridge estimate " +
-        dec(r.next.filter((a) => !b || a.b === b).reduce((s, a) => s + a.n, 0));
+        "Next-day plan · " + r.ranking[0][0] + " · " +
+        dec(r.next.filter((a) => !b || a.b === b).reduce((s, a) => s + a.plan, 0));
       $("queue").textContent = "Review queue (" + items.length + ")";
       if (!items.includes(active)) active = items[0];
       $("list").innerHTML =
@@ -1482,9 +1499,9 @@
         a.season.toFixed(2) +
         '.</small><div class="notice" id="decision"><b>Recommended check</b><br>' +
         task +
-        ' Verify against internal records before escalating.</div><label>Analyst note<textarea id="note" rows="2" maxlength="600" placeholder="Evidence, owner or next step">' +
+        ' Verify against internal records before escalating.</div><label>Analyst note<textarea id="note" rows="2" maxlength="10000" placeholder="Evidence, owner or next step">' +
         esc(memo.note || "") +
-        '</textarea></label><div class="row"><select id="action" aria-label="Decision">' +
+        '</textarea></label><label>Outcome on closure <select id="outcome"><option>Unclassified</option><option>Confirmed</option><option>Dismissed</option></select></label><div class="row"><select id="action" aria-label="Decision">' +
         ["Open", "Investigating", "Closed"]
           .map(
             (s) =>
@@ -1498,14 +1515,20 @@
         '</select><button class="primary" id="save">Save review</button></div><small id="receipt" role="status">' +
         (memo.time ? "Last saved " + esc(memo.time) : "") +
         "</small>";
+      $("outcome").value=memo.outcome||"Unclassified";
+      if(memo.reviewer)$("receipt").textContent+=" · "+memo.reviewer;
+      if(backend?.role==="viewer"){
+        for(const id of ["note","action","save","outcome"])$(id).disabled=true;
+        $("receipt").textContent="Read-only access";return;
+      }
       if (drafts.has(a.id)) {
         const saved = drafts.get(a.id);
         $("note").value = saved.note;
-        $("action").value = saved.state;
+        $("action").value = saved.state; $("outcome").value=saved.outcome;
         $("receipt").textContent = "Unsaved draft";
       }
-      $("note").oninput = $("action").onchange = () => {
-        drafts.set(a.id, { note: $("note").value, state: $("action").value });
+      $("outcome").onchange = $("note").oninput = $("action").onchange = () => {
+        drafts.set(a.id, { outcome:$("outcome").value, note: $("note").value, state: $("action").value });
         $("receipt").textContent =
           "Unsaved draft · save before leaving this page";
       };
@@ -1514,7 +1537,11 @@
           $("receipt").textContent = "Add a reason to close this review.";
           return;
         }
+        if($("action").value!=="Closed"&&$("outcome").value!=="Unclassified"){
+          $("receipt").textContent="Close the case before confirming or dismissing it. Use Unclassified to reopen.";return;
+        }
         const decision = {
+          outcome:$("outcome").value,
           state: $("action").value,
           note: $("note").value,
           time: new Date().toISOString(),
@@ -1585,7 +1612,7 @@
           "leading_issue",
           "status",
           "note",
-          "saved_utc",
+          "saved_utc","outcome","reviewer",
         ],
         ...r.alerts.map((a) => [
           a.date,
@@ -1596,7 +1623,7 @@
           a.drivers[0]?.issue || "",
           statusOf(a),
           notes[a.id]?.note || "",
-          notes[a.id]?.time || "",
+          notes[a.id]?.time || "",notes[a.id]?.outcome||"Unclassified",notes[a.id]?.reviewer||"",
         ]),
       ]);
     $("download").onclick = () =>
@@ -1607,7 +1634,7 @@
           "received",
           "ridge",
           "weekday_mean",
-          "previous_week",
+          "previous_week","blend",
         ],
         ...r.tests.map((a) => [
           a.date,
@@ -1615,7 +1642,7 @@
           a.actual,
           a.expected,
           a.season,
-          a.lag,
+          a.lag,a.blend,
         ]),
       ]);
     $("scan").onclick = () => {
@@ -1649,7 +1676,7 @@
       $("batchTitle").textContent =
         (backend
           ? "Private review desk"
-          : data === baseline
+          : data.custom ? "Local CSV" : data === baseline
             ? "CFPB snapshot"
             : "n8n batch") +
         " · " +
@@ -1660,6 +1687,86 @@
         r.days[83].slice(0, 4);
     }
     startView();
+function readAggregate(text){
+ const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
+ if(lines.length>50001)throw Error("Use at most 50,000 aggregate rows.");
+ const records=lines.map((line,i)=>{
+   const cells=[];
+   let value="",quoted=false,closed=false;
+   for(let j=0;j<line.length;j++){
+     const c=line[j];
+     if(quoted){
+       if(c!=='"') value+=c;
+       else if(line[j+1]==='"'){value+='"';j++}
+       else {quoted=false;closed=true}
+     }else if(c===','){cells.push(value.trim());value="";closed=false}
+     else if(c==='"'&&!value&&!closed)quoted=true;
+     else if(c==='"'||closed)throw Error("Invalid quoting on line "+(i+1));
+     else value+=c;
+   }
+   if(quoted)throw Error("Unclosed quote on line "+(i+1));
+   return [...cells,value.trim()];
+ });
+ if(JSON.stringify(records.shift().map(x=>x.toLowerCase()))!==JSON.stringify(["date","company","issue","count"]))throw Error("Use the four columns from the sample CSV in order.");
+ const companies=new Set(),rows=records.map((row,i)=>{
+   const [date,b,issue,n]=row;
+   if(row.length!==4||!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||!b||!issue||b.length>150||issue.length>200||!/^\d{1,7}$/.test(n)||+n<1)throw Error("Check date, company, issue and positive count on line "+(i+2));
+   companies.add(b);
+   return [date,"Credit card",b,issue,+n];
+ }).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b),"en"));
+ if(companies.size>500)throw Error("Split the file into groups of at most 500 companies.");
+ const result={custom:true,rows,total:rows.reduce((s,x)=>s+x[4],0)};
+ analyze(result);
+ return result;
+}
+if(!backend){
+ $("workspace").hidden=false;$("dailyReports").hidden=false;
+ const status=$("fileStatus");
+ $("sample").onclick=()=>csv("BankSense-data",[["date","company","issue","count"],...baseline.rows.map(([d,p,b,i,n])=>[d,b,i,n])]);
+ $("backup").onclick=()=>{
+  if(drafts.size){status.textContent="Save drafts before backing up.";return}
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({key:storageKey,notes})],{type:"application/json"}));
+  link.download="BankSense-reviews-"+r.days[83]+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+  status.textContent="Saved reviews exported. Keep this file private.";
+ };
+ $("upload").onclick=()=>$("csvFile").click();
+ $("restore").onclick=()=>$("restoreFile").click();
+ $("returnCase").onclick=()=>{if(!drafts.size)location.reload();else status.textContent="Save drafts first."};
+ for(const input of [$("csvFile"),$("restoreFile")])input.onchange=async()=>{
+  const file=input.files[0];input.value="";
+  if(!file)return;
+  try{
+    if(file.size>8*1024*1024)throw Error("Choose a file under 8 MB.");
+    const text=await file.text();
+    if(input.id==="csvFile"){
+      const next=readAggregate(text);
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(next.rows)));
+      if(drafts.size||$("period").disabled)throw Error("Finish switching datasets and save drafts first.");
+      storageKey="bs-import-"+Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
+      notes={};
+      try{notes=JSON.parse(localStorage.getItem(storageKey)||"{}");stored=true}catch{stored=false}
+      data=next;
+      $("period").hidden=true;$("returnCase").hidden=false;
+      startView();
+      status.textContent="Imported "+fmt(data.total)+" complaints locally. Reopen the same CSV after a reload.";
+    }else{
+      const obj=JSON.parse(text);
+      if(drafts.size||obj.key!==storageKey||!obj.notes||typeof obj.notes!=="object"||Array.isArray(obj.notes))throw Error("Check the selected dataset and save drafts first.");
+      const ids=new Set(analyze(data,2).alerts.map(a=>a.id));
+      const merged={...notes};let added=0;
+      for(const [id,v] of Object.entries(obj.notes)){
+        if(!ids.has(id)||!v||!["Open","Closed","Investigating"].includes(v.state)||typeof v.note!=="string"||v.note.length>10000||(v.state==="Closed"&&!v.note.trim())||typeof v.time!=="string"||!Number.isFinite(Date.parse(v.time)))throw Error("Invalid review backup for this dataset.");
+        if(!["Confirmed","Dismissed","Unclassified"].includes(v.outcome||"Unclassified")||(v.state!=="Closed"&&v.outcome&&v.outcome!=="Unclassified"))throw Error("Invalid outcome");
+        if(!Object.hasOwn(merged,id)){merged[id]={outcome:v.outcome||"Unclassified",state:v.state,note:v.note,time:v.time};added++}
+      }
+      localStorage.setItem(storageKey,JSON.stringify(merged));notes=merged;stored=true;render();
+      status.textContent=added+" reviews restored. Existing decisions preserved.";
+    }
+  }catch(e){status.textContent=e instanceof SyntaxError?"Invalid backup file.":e.message}
+ };
+}
+
     if (
       !backend &&
       location.protocol.startsWith("http") &&

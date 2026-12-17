@@ -85,9 +85,112 @@ const analyst = (() => {
             (b.toLowerCase().includes(n) ||
               (n === "chase" && b.includes("JPMORGAN"))) &&
             new RegExp("\\b" + n + "\\b").test(q),
-        ) || q.includes(b.toLowerCase()),
+        ) ||
+        (" " + q.replace(/[?!]/g, " ") + " ").includes(
+          " " + b.toLowerCase() + " ",
+        ),
     );
     const say = (text, context = null) => ({ text, context });
+    const total = (values) => values.reduce((a, b) => a + b, 0);
+    const group = matches.length
+      ? matches
+      : scope
+        ? r.cohort.filter((a) => a.b === scope)
+        : [...r.banks.values()];
+    const label = group.length === 1 ? group[0].b : "All companies";
+    const series = r.days.map((_, i) => total(group.map((a) => a.y[i])));
+    const dates = q.match(/\b\d{4}-\d{2}-\d{2}\b/g) || [];
+    const unsupported =
+      /\b(stock|fraud|profit|password|salary|loan|personal|invest|customer|risk)\b/.test(
+        q,
+      );
+    const simple =
+      !unsupported &&
+      (matches.length ||
+        !/\b(for|at|about|from|of|by) (?!all |the |this |last |issue|company|complaints|[0-9])\w+/.test(
+          q,
+        ));
+    if (
+      simple &&
+      matches.length === 2 &&
+      /compare|versus| vs |difference/.test(q)
+    ) {
+      const counts = group.map((a) => total(a.y));
+      return say(
+        group.map((a, i) => a.b + " · " + counts[i]).join(" versus ") +
+          ". Difference over 84 days · " +
+          Math.abs(counts[0] - counts[1]) +
+          " complaints.",
+      );
+    }
+    if (simple && matches.length <= 1) {
+      if (dates.length && /complaints?|count|volume/.test(q)) {
+        const start = r.days.indexOf(dates[0]),
+          end = r.days.indexOf(dates[1] || dates[0]);
+        if (start < 0 || end < start || dates.length > 2)
+          return say(
+            "Choose one date or two ordered dates within " +
+              r.days[0] +
+              " to " +
+              r.days[83] +
+              ".",
+          );
+        return say(
+          label +
+            " · " +
+            dates.join(" to ") +
+            " · " +
+            total(series.slice(start, end + 1)) +
+            " complaints.",
+        );
+      }
+      if (
+        /week over week|weekly trend|last (7 days|week)|week.on.week/.test(q)
+      ) {
+        const recent = total(series.slice(-7)),
+          prior = total(series.slice(-14, -7));
+        return say(
+          label +
+            " · Seven days through " +
+            r.days[83] +
+            " · " +
+            recent +
+            " complaints versus " +
+            prior +
+            " in the prior week" +
+            (prior
+              ? " (" + ((recent / prior - 1) * 100).toFixed(1) + "% change)."
+              : "."),
+        );
+      }
+      if (/top issues|issue mix|most common issue/.test(q)) {
+        const mix = new Map();
+        for (const a of group)
+          for (const [issue, counts] of a.issues)
+            mix.set(issue, (mix.get(issue) || 0) + total(counts));
+        return say(
+          label +
+            " · Leading issues over 84 days · " +
+            [...mix]
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 5)
+              .map(([i, n]) => i + " (" + n + ")")
+              .join(", ") +
+            ".",
+        );
+      }
+      if (/busiest day|peak day|most complaints in a day/.test(q)) {
+        const high = Math.max(...series);
+        return say(
+          label +
+            " · First peak day across 84 days · " +
+            r.days[series.indexOf(high)] +
+            " with " +
+            high +
+            " complaints.",
+        );
+      }
+    }
     const intent = classify(q);
     if (
       !intent ||
@@ -119,7 +222,9 @@ const analyst = (() => {
     const n = (x) => x.toFixed(1);
     if (intent === "source")
       return say(
-        "US CFPB credit card complaints, " +
+        (r.custom
+          ? "Imported credit card aggregates, "
+          : "US CFPB credit card complaints, ") +
           r.days[0] +
           " to " +
           r.days[83] +
@@ -139,7 +244,11 @@ const analyst = (() => {
           r.season.toFixed(2) +
           ", previous week " +
           r.lag.toFixed(2) +
-          ". Lower is better. These errors do not measure alert precision.",
+          ", blend " +
+          r.blend.toFixed(2) +
+          ". Lowest error · " +
+          r.ranking[0][0] +
+          ". These errors do not measure alert precision.",
       );
     if (intent === "volume") {
       const totals = [...r.banks]
@@ -169,7 +278,15 @@ const analyst = (() => {
           ) +
           " complaints for " +
           (b || "the monitored companies") +
-          ". This forecast is relative to the snapshot.",
+          ". Planning estimate · " +
+          n(
+            r.next
+              .filter((x) => !b || x.b === b)
+              .reduce((s, x) => s + x.plan, 0),
+          ) +
+          " using " +
+          r.ranking[0][0] +
+          ".",
       );
     if (!selected)
       return say(

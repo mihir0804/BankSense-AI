@@ -39,6 +39,9 @@
       "name": "Refresh and investigate",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "position": [
         300,
         80
@@ -69,7 +72,7 @@
               "id": "c7018a1b-0f18-4ffd-87c8-d17f8d158de8",
               "name": "brief",
               "type": "string",
-              "value": "=Through {{ $json.end }} | {{ $json.complaints }} complaints | {{ $json.alerts }} exceptions | {{ $json.inserted ? 'New batch' : 'Already processed' }} | {{ JSON.stringify($json.top) }}"
+              "value": "=Through {{ $json.end }} | {{ $json.complaints }} complaints | {{ $json.alerts }} exceptions | {{ $json.inserted ? 'New batch' : 'Already processed' }} | Notification {{ $json.notification }} | {{ JSON.stringify($json.top) }}"
             }
           ]
         },

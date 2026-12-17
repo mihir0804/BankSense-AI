@@ -12,11 +12,39 @@ const engine = read("engine.js"),
   nlp = read("analyst.js"),
   template = read("template.html");
 const safe = (x) => JSON.stringify(x).replaceAll("<", "\\u003c");
-const {history,panel} = require("./operations");
+const { history, panel } = require("./operations");
 async function download() {
-  const {stdout} = await exec("python3", [__dirname + "/refresh.py", "--json"],
-    {maxBuffer: 32 * 1024 * 1024, timeout: 210000});
+  const { stdout } = await exec(
+    "python3",
+    [__dirname + "/refresh.py", "--json"],
+    { maxBuffer: 32 * 1024 * 1024, timeout: 210000 },
+  );
   return JSON.parse(stdout);
+}
+async function notify(result, url, send = fetch) {
+  if (!url || !result.inserted || !result.alerts) return "skipped";
+  try {
+    if (new URL(url).protocol !== "https:") return "invalid endpoint";
+    const response = await send(url, {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text:
+          "BankSense through " +
+          result.end +
+          " · " +
+          result.complaints +
+          " complaints · " +
+          result.alerts +
+          " flagged company-days. Open the private queue to review.",
+      }),
+    });
+    return response.ok ? "delivered" : "failed";
+  } catch {
+    return "failed";
+  }
 }
 async function launch(port = 8080, fetchData = download) {
   const { DATABASE_URL, JOB_KEY, REVIEW_KEY } = process.env;
@@ -30,6 +58,30 @@ async function launch(port = 8080, fetchData = download) {
     throw Error(
       "Supply DATABASE_URL and two different keys of at least 24 characters.",
     );
+  const accounts = process.env.REVIEW_USERS
+    ? JSON.parse(process.env.REVIEW_USERS)
+    : [{ name: "analyst", key: REVIEW_KEY, role: "analyst" }];
+  if (!Array.isArray(accounts) || !accounts.length)
+    throw Error("Missing review users");
+  const users = new Map(),
+    keys = new Set([JOB_KEY]);
+  for (const { name, key, role } of accounts) {
+    if (
+      typeof name !== "string" ||
+      !/^[a-zA-Z0-9._-]{1,64}$/.test(name) ||
+      users.has(name) ||
+      typeof key !== "string" ||
+      key.length < 24 ||
+      keys.has(key) ||
+      !["viewer", "analyst"].includes(role)
+    )
+      throw Error("Invalid review user configuration");
+    keys.add(key);
+    users.set(name, {
+      role,
+      auth: "Basic " + Buffer.from(name + ":" + key).toString("base64"),
+    });
+  }
   const db = new Pool({ connectionString: DATABASE_URL });
   await db.query(read("schema.sql"));
   async function ingest(data) {
@@ -46,16 +98,14 @@ async function launch(port = 8080, fetchData = download) {
       monitored: r.cohort.length,
       alerts: r.alerts.length,
       mae: r.mae,
-      top: r.alerts
-        .slice(0, 3)
-        .map((a) => ({
-          company: a.b,
-          date: a.date,
-          received: a.actual,
-          predicted: a.expected,
-          issue: a.drivers[0]?.issue,
-          check: analyze.recommend(a.drivers[0]),
-        })),
+      top: r.alerts.slice(0, 3).map((a) => ({
+        company: a.b,
+        date: a.date,
+        received: a.actual,
+        predicted: a.expected,
+        issue: a.drivers[0]?.issue,
+        check: analyze.recommend(a.drivers[0]),
+      })),
     };
     const client = await db.connect();
     try {
@@ -97,29 +147,39 @@ async function launch(port = 8080, fetchData = download) {
         let attempt;
         try {
           const replay = process.env.BS_REPLAY === "1";
-          attempt = (await db.query(
-            "INSERT INTO bs_jobs(mode) VALUES ($1) RETURNING id",
-            [replay ? "replay" : "download"]
-          )).rows[0].id;
+          attempt = (
+            await db.query(
+              "INSERT INTO bs_jobs(mode) VALUES ($1) RETURNING id",
+              [replay ? "replay" : "download"],
+            )
+          ).rows[0].id;
           const result = await ingest(replay ? bundled : await fetchData());
           await db.query(
             "UPDATE bs_jobs SET outcome=$1, run_id=$2, finished_at=clock_timestamp() WHERE id=$3",
-            [result.inserted ? "new" : "unchanged",result.id,attempt]
+            [result.inserted ? "new" : "unchanged", result.id, attempt],
           );
-          return reply(200, {...result,attempt});
-        } catch(error) {
-          if (attempt) await db.query(
-            "UPDATE bs_jobs SET outcome='failed', finished_at=clock_timestamp() WHERE id=$1",
-            [attempt]
-          );
+          const notification = await notify(result, process.env.ALERT_WEBHOOK);
+          return reply(200, { ...result, attempt, notification });
+        } catch (error) {
+          if (attempt)
+            await db.query(
+              "UPDATE bs_jobs SET outcome='failed', finished_at=clock_timestamp() WHERE id=$1",
+              [attempt],
+            );
           throw error;
         } finally {
           busy = false;
         }
       }
+      const auth = req.headers.authorization || "";
+      const actor = Buffer.from(auth.slice(6), "base64")
+        .toString()
+        .split(":")[0];
+      const account = users.get(actor);
       if (
-        req.headers.authorization !==
-        "Basic " + Buffer.from("analyst:" + REVIEW_KEY).toString("base64")
+        !account ||
+        Buffer.byteLength(auth) !== Buffer.byteLength(account.auth) ||
+        !crypto.timingSafeEqual(Buffer.from(auth), Buffer.from(account.auth))
       ) {
         res.setHeader("WWW-Authenticate", 'Basic realm="BankSense"');
         return reply(401, { error: "Sign in" });
@@ -143,7 +203,9 @@ async function launch(port = 8080, fetchData = download) {
             {
               state: v.status,
               time: v.saved_at,
-              note: v.note,
+              note: v.review_text,
+              reviewer: v.reviewer,
+              outcome: v.outcome,
               version: v.version,
             },
           ]),
@@ -153,12 +215,16 @@ async function launch(port = 8080, fetchData = download) {
           .replace('<div id="metrics"', () => log + '<div id="metrics"')
           .replace("/*ENGINE*/", () => engine)
           .replace("/*ANALYST*/", () => nlp)
-          .replace("null /*BACKEND*/", () => safe({ run: run.id, reviews }))
+          .replace("null /*BACKEND*/", () =>
+            safe({ run: run.id, reviews, role: account.role, actor }),
+          )
           .replace("SNAPSHOT_PLACEHOLDER", () => safe(run.source));
         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
         return res.end(html);
       }
       if (req.method === "POST" && req.url === "/review") {
+        if (account.role !== "analyst")
+          return reply(403, { error: "Read only" });
         if (
           req.headers["content-type"] !== "application/json" ||
           (req.headers.origin &&
@@ -169,7 +235,7 @@ async function launch(port = 8080, fetchData = download) {
         req.setEncoding("utf8");
         for await (const chunk of req) {
           content += chunk;
-          if (content.length > 5000) return reply(413, { error: "Too long" });
+          if (content.length > 70000) return reply(413, { error: "Too long" });
         }
         let body;
         try {
@@ -177,21 +243,30 @@ async function launch(port = 8080, fetchData = download) {
         } catch {
           return reply(400, { error: "Invalid JSON" });
         }
-        const { run, id, version, state, note } = body || {};
+        const {
+          run,
+          id,
+          version,
+          state,
+          note,
+          outcome = "Unclassified",
+        } = body || {};
         if (
           typeof run !== "string" ||
           typeof id !== "string" ||
           !Number.isSafeInteger(version) ||
           version < 0 ||
           typeof note !== "string" ||
-          note.length > 600 ||
+          !["Confirmed", "Dismissed", "Unclassified"].includes(outcome) ||
+          (state !== "Closed" && outcome !== "Unclassified") ||
+          note.length > 10000 ||
           !["Open", "Closed", "Investigating"].includes(state) ||
           (state === "Closed" && !note.trim())
         )
           return reply(400, { error: "Invalid review" });
         const saved = await db.query(
-          "INSERT INTO bs_reviews(run_id,case_id,version,state,note) SELECT run_id,case_id,version+1,$4,$5 FROM bs_queue WHERE run_id=$1 AND case_id=$2 AND version=$3 ON CONFLICT DO NOTHING RETURNING version,state,note,saved_at AS time",
-          [run, id, version, state, note],
+          "INSERT INTO bs_reviews(run_id,case_id,version,state,note,full_note,reviewer,outcome) SELECT run_id,case_id,version+1,$4,left($5,600),$5,$6,$7 FROM bs_queue WHERE run_id=$1 AND case_id=$2 AND version=$3 ON CONFLICT DO NOTHING RETURNING version,state,full_note AS note,reviewer,outcome,saved_at AS time",
+          [run, id, version, state, note, actor, outcome],
         );
         return saved.rowCount
           ? reply(200, saved.rows[0])
@@ -218,3 +293,5 @@ if (require.main === module)
       console.error(e.code || e.message);
       process.exit(1);
     });
+
+module.exports.notify = notify;
