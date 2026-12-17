@@ -12,7 +12,13 @@ const engine = read("engine.js"),
   nlp = read("analyst.js"),
   template = read("template.html");
 const safe = (x) => JSON.stringify(x).replaceAll("<", "\\u003c");
-async function launch(port = 8080) {
+const {history,panel} = require("./operations");
+async function download() {
+  const {stdout} = await exec("python3", [__dirname + "/refresh.py", "--json"],
+    {maxBuffer: 32 * 1024 * 1024, timeout: 210000});
+  return JSON.parse(stdout);
+}
+async function launch(port = 8080, fetchData = download) {
   const { DATABASE_URL, JOB_KEY, REVIEW_KEY } = process.env;
   if (
     !DATABASE_URL ||
@@ -88,20 +94,25 @@ async function launch(port = 8080) {
           return reply(401, { error: "Unauthorized" });
         if (busy) return reply(409, { error: "Refresh already running" });
         busy = true;
+        let attempt;
         try {
-          const fresh =
-            process.env.BS_REPLAY === "1"
-              ? bundled
-              : JSON.parse(
-                  (
-                    await exec(
-                      "python3",
-                      [__dirname + "/refresh.py", "--json"],
-                      { maxBuffer: 32 * 1024 * 1024, timeout: 210000 },
-                    )
-                  ).stdout,
-                );
-          return reply(200, await ingest(fresh));
+          const replay = process.env.BS_REPLAY === "1";
+          attempt = (await db.query(
+            "INSERT INTO bs_jobs(mode) VALUES ($1) RETURNING id",
+            [replay ? "replay" : "download"]
+          )).rows[0].id;
+          const result = await ingest(replay ? bundled : await fetchData());
+          await db.query(
+            "UPDATE bs_jobs SET outcome=$1, run_id=$2, finished_at=clock_timestamp() WHERE id=$3",
+            [result.inserted ? "new" : "unchanged",result.id,attempt]
+          );
+          return reply(200, {...result,attempt});
+        } catch(error) {
+          if (attempt) await db.query(
+            "UPDATE bs_jobs SET outcome='failed', finished_at=clock_timestamp() WHERE id=$1",
+            [attempt]
+          );
+          throw error;
         } finally {
           busy = false;
         }
@@ -113,6 +124,8 @@ async function launch(port = 8080) {
         res.setHeader("WWW-Authenticate", 'Basic realm="BankSense"');
         return reply(401, { error: "Sign in" });
       }
+      if (req.method === "GET" && req.url === "/operations")
+        return reply(200, await history(db));
       if (req.method === "GET" && req.url === "/") {
         const run = (
           await db.query(
@@ -135,7 +148,9 @@ async function launch(port = 8080) {
             },
           ]),
         );
+        const log = panel(await history(db));
         const html = template
+          .replace('<div id="metrics"', () => log + '<div id="metrics"')
           .replace("/*ENGINE*/", () => engine)
           .replace("/*ANALYST*/", () => nlp)
           .replace("null /*BACKEND*/", () => safe({ run: run.id, reviews }))

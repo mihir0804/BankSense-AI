@@ -20,3 +20,15 @@ CREATE OR REPLACE VIEW bs_queue AS
  FROM bs_alerts a LEFT JOIN LATERAL (
  SELECT * FROM bs_reviews r WHERE r.case_id=a.case_id ORDER BY version DESC LIMIT 1
  ) v ON true;
+
+-- One row per authorised refresh attempt, including duplicate batches.
+CREATE TABLE IF NOT EXISTS bs_jobs (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  finished_at timestamptz,
+  mode text NOT NULL CHECK (mode IN ('download','replay')),
+  outcome text NOT NULL DEFAULT 'running' CHECK (outcome IN ('running','new','unchanged','failed')),
+  run_id text REFERENCES bs_runs(id),
+  CHECK ((outcome='running')=(finished_at IS NULL))
+);
+CREATE INDEX IF NOT EXISTS bs_jobs_recent ON bs_jobs(started_at DESC);

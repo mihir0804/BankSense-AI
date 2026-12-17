@@ -11,7 +11,7 @@ async function test() {
     JOB_KEY: job,
     REVIEW_KEY: password,
   });
-  const { server, db } = await launch(0);
+  const { server, db } = await launch(0, async () => {throw Error("Simulated feed failure")});
   const url = "http://127.0.0.1:" + server.address().port,
     auth = "Basic " + Buffer.from("analyst:" + password).toString("base64");
   const send = (path, authorization, body = {}) =>
@@ -25,6 +25,19 @@ async function test() {
     assert.equal((await send("/jobs/refresh", auth)).status, 401);
     const run = await (await send("/jobs/refresh", "Bearer " + job)).json();
     assert.equal(run.inserted, false);
+    const log = async () => (await fetch(url+"/operations",{headers:{authorization:auth}})).json();
+    assert.equal((await fetch(url+"/operations")).status,401);
+    const before = await log();
+    assert.equal(before.rows[0].outcome,"unchanged");
+    assert.equal(before.rows[0].mode,"replay");
+    process.env.BS_REPLAY="0";
+    assert.equal((await send("/jobs/refresh","Bearer "+job)).status,500);
+    const after = await log();
+    assert.equal(after.rows[0].outcome,"failed");
+    assert.equal(after.last_download,before.last_download);
+    assert.equal(after.rows[1].id,run.attempt);
+    process.env.BS_REPLAY="1";
+    console.log("PASS: protected refresh history, replay detection, simulated feed failure");
     const rows = (
       await db.query("SELECT * FROM bs_queue WHERE run_id=$1", [run.id])
     ).rows;
@@ -47,6 +60,7 @@ async function test() {
     const page = await (
       await fetch(url, { headers: { authorization: auth } })
     ).text();
+    assert(page.includes("Refresh history"));
     assert(page.includes("Checked \\u003c/script>"));
     assert(!page.includes("SNAPSHOT_PLACEHOLDER"));
     assert(page.includes('const backend = {"run":'));

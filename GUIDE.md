@@ -41,3 +41,11 @@ ORDER BY observed - predicted DESC;
 Use `npm ci` and `npm test`. For database tests set DATABASE_URL to a separate empty database named banksense_test, then run `npm run integration`. This writes test reviews. The test checks duplicate ingestion, separate reviewer and job permissions, stale concurrent writes and escaped note rendering. Do not use your review database.
 
 Before a shared rollout, add TLS, per-user identities, backups, retention rules, failure notification and validation against analyst-labelled incidents. No private service is enabled by opening the public link.
+
+## Did the scheduled job run?
+
+Open **Refresh history** in the private dashboard after reloading, or use the authenticated GET /operations endpoint. The latest 30 attempts show UTC timestamps and results. A new batch and an unchanged download both count as successful downloads. Offline replays never advance the last successful download time. A request still running after five minutes is shown as overdue.
+
+If the panel says **Check schedule**, no successful download was recorded within 26 hours. Check the n8n workflow activation, host uptime, credentials and execution history. A successful API call alone cannot prove a workflow is scheduled. Attempts that fail before reaching the service, including invalid credentials, do not appear in the ledger.
+
+Run `python -m unittest test_refresh` to check import validation, `npm test` for model and analyst checks, and `node validate.js --check` to reproduce the four historical evaluations. The integration test deliberately simulates one feed failure to check that the last successful download timestamp is preserved.

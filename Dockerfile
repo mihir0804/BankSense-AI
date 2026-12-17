@@ -3,6 +3,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 ca-cert
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
-COPY server.js refresh.py template.html engine.js analyst.js schema.sql snapshot.json ./
+COPY operations.js server.js refresh.py template.html engine.js analyst.js schema.sql snapshot.json ./
 USER node
 CMD ["node","server.js"]
