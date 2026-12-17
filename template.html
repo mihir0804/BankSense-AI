@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>BankSense AI • Complaint operations</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f6f8;
+      color: #132d40;
+      font:
+        14px/1.5 system-ui,
+        sans-serif;
+    }
+    header {
+      background: #0b2536;
+      color: white;
+    }
+    main,
+    .wrap {
+      max-width: 1280px;
+      margin: auto;
+      padding: 22px 4%;
+    }
+    .wrap,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+    }
+    .brand b {
+      color: #68e1cb;
+    }
+    .logo {
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0 0 9px;
+    }
+    h1 {
+      font-size: clamp(26px, 3vw, 35px);
+      letter-spacing: -1.3px;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.4px;
+    }
+    h3 {
+      font-size: 15px;
+    }
+    p,
+    small,
+    .muted {
+      color: #51697a;
+    }
+    small {
+      font-size: 12px;
+    }
+    button,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #d0dde3;
+      background: white;
+      padding: 9px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #09877b;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #ffae58;
+    }
+    .primary {
+      background: #067467;
+      color: white;
+      border-color: #067467;
+      font-weight: 600;
+    }
+    .tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      color: #167469;
+    }
+    .metrics,
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .grid {
+      grid-template-columns: 1fr 1.12fr;
+      align-items: start;
+    }
+    .panel,
+    details {
+      background: white;
+      border: 1px solid #dce5ea;
+      padding: 20px;
+      border-radius: 14px;
+      min-width: 0;
+    }
+    .value {
+      display: block;
+      font-size: 29px;
+      letter-spacing: -1px;
+      margin: 4px 0;
+    }
+    .case {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      border-bottom: 1px solid #e3eaee;
+      border-radius: 0;
+      padding: 14px 10px;
+    }
+    .selected {
+      background: #e9f7f5;
+      border: 1px solid #56b7a8;
+      border-radius: 9px;
+    }
+    .case strong {
+      font-size: 14px;
+    }
+    .pill {
+      border-radius: 6px;
+      padding: 3px 8px;
+      background: #fff0dc;
+      color: #8c4304;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ok {
+      background: #ddf5ef;
+      color: #106b5e;
+    }
+    .notice {
+      padding: 14px;
+      background: #edf5f8;
+      border-radius: 8px;
+      margin: 14px 0;
+    }
+    .chart {
+      width: 100%;
+      display: block;
+      margin-top: 10px;
+    }
+    .list {
+      max-height: 570px;
+      overflow: auto;
+    }
+    .mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 15px 0;
+      gap: 8px;
+    }
+    .mini b {
+      display: block;
+      font-size: 21px;
+    }
+    textarea {
+      width: 100%;
+      margin: 6px 0;
+      cursor: text;
+      resize: vertical;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    details {
+      margin-bottom: 14px;
+    }
+    details p {
+      margin-top: 12px;
+    }
+    a {
+      color: #007268;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px;
+    }
+    td,
+    th {
+      text-align: right;
+      border-bottom: 1px solid #e3eaee;
+      padding: 8px 4px;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    .dot {
+      color: #e26c18;
+    }
+    footer {
+      padding: 10px 0 25px;
+    }
+    .sub {
+      font-size: 13px;
+      color: #b5ceda;
+    }
+    #message {
+      color: #087467;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    #decision {
+      border-left: 3px solid #0e9181;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .panel {
+        padding: 13px;
+      }
+      .list {
+        max-height: 300px;
+      }
+      .value {
+        font-size: 24px;
+      }
+      .sub {
+        display: none;
+      }
+      .chart {
+        min-width: 630px;
+      }
+      select {
+        max-width: 100%;
+      }
+      .mini b {
+        font-size: 18px;
+      }
+    }
+    @media print {
+      button,
+      select,
+      textarea,
+      .list {
+        display: none;
+      }
+      .grid {
+        display: block;
+      }
+      .panel {
+        break-inside: avoid;
+      }
+      body {
+        background: white;
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <svg class="logo" width="34" height="34" viewBox="0 0 36 36">
+          <rect width="36" height="36" rx="10" fill="#5edac5" />
+          <path
+            d="M7 25V14m7 11V9m7 16V16m7 9V6"
+            stroke="#0b2536"
+            stroke-width="3.6"
+          /></svg
+        >BankSense <b>AI</b>
+      </div>
+      <span class="sub">US consumer finance &nbsp; / &nbsp; Credit cards</span
+      ><span id="range"></span>
+    </div>
+  </header>
+  <main>
+    <div class="row">
+      <div>
+        <span class="tag">Complaint operations</span>
+        <h1>Daily exception review</h1>
+      </div>
+      <div class="row">
+        <button id="export">Export queue ↓</button
+        ><button class="primary" id="scan">Run analysis</button>
+      </div>
+    </div>
+    <p>
+      <b>Problem</b> &nbsp; Which companies saw unusual jumps in credit card
+      complaints, and what should analysts check first?
+    </p>
+    <div id="message" role="status"></div>
+    <div id="metrics" class="metrics"></div>
+    <section class="panel">
+      <div class="row">
+        <div>
+          <h2>Daily complaints</h2>
+          <small id="dates"></small>
+        </div>
+        <select id="company" aria-label="Company"></select>
+      </div>
+      <div class="scroll" id="plot"></div>
+      <div class="row">
+        <small
+          ><b style="color: #007d72">━ Observed</b> &nbsp; · · · Ridge estimate
+          &nbsp; <b class="dot">●</b> Review day</small
+        ><small id="forecast"></small>
+      </div>
+    </section>
+    <div class="grid">
+      <section class="panel">
+        <div class="row">
+          <h2 id="queue"></h2>
+          <select id="state" aria-label="Review status">
+            <option>All statuses</option>
+            <option>Open</option>
+            <option>Investigating</option>
+            <option>Closed</option>
+          </select>
+        </div>
+        <p>Ranked by excess relative to expected volume.</p>
+        <div class="list" id="list"></div>
+      </section>
+      <section class="panel" id="evidence"></section>
+    </div>
+    <details open>
+      <summary>Model performance and decision</summary>
+      <div id="compare"></div>
+      <button id="download">Download daily estimates CSV</button>
+    </details>
+    <details>
+      <summary>Data source, limits and controls</summary>
+      <p id="source"></p>
+      <p>
+        This retrospective analysis uses complaint receipt dates. CFPB
+        publication can lag, and the data may change. These records do not
+        measure market share, fraud, fault or customer risk. Companies include
+        credit bureaus. The model never makes customer decisions.
+      </p>
+      <p>
+        Only companies with at least 84 complaints in the first 28 days qualify.
+        The regression uses prior volumes, rolling averages and weekdays. The
+        agent flags excess of at least five and a score above or equal to the
+        selected cutoff. Score = (observed − predicted) / √max(1, predicted).
+        This is a prioritisation rule, not a probability. Category comparisons
+        use four earlier matching weekdays.
+      </p>
+      <label
+        >Score cutoff
+        <select id="threshold">
+          <option>2</option>
+          <option selected>2.5</option>
+          <option>3</option>
+          <option>4</option>
+        </select></label
+      >
+      <p>
+        Reviews are stored in this browser when supported. Export before
+        changing files or clearing storage. Use only non-sensitive notes. No
+        messages are sent.
+      </p>
+      <button onclick="print()">Print summary</button>
+    </details>
+    <footer>
+      <small
+        >BankSense AI &nbsp; / &nbsp; Mihir Milind Ughade &nbsp; · &nbsp; Public
+        CFPB data</small
+      >
+    </footer>
+  </main>
+  <script>
+    /*ENGINE*/
+    const data = SNAPSHOT_PLACEHOLDER;
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) => n.toLocaleString("en-US"),
+      dec = (n) => n.toFixed(1),
+      esc = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;"),
+      date = (d) =>
+        new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          timeZone: "UTC",
+        });
+    let r,
+      active,
+      notes = {},
+      stored = true;
+    try {
+      notes = JSON.parse(localStorage.getItem("banksense1") || "{}");
+    } catch {
+      stored = false;
+    }
+    const statusOf = (a) => notes[a.id]?.state || "Open";
+    function run() {
+      r = analyze(data, +$("threshold").value);
+      $("range").textContent =
+        "Snapshot  /  " +
+        date(r.days[0]) +
+        " – " +
+        date(r.days[83]) +
+        " " +
+        r.days[83].slice(0, 4);
+      $("message").textContent =
+        "Analysis complete • " +
+        r.tests.length +
+        " company-days checked locally." +
+        (stored ? "" : " Browser storage unavailable. Export before closing.");
+      $("source").innerHTML =
+        '<a target="_blank" rel="noopener" href="https://www.consumerfinance.gov/data-research/consumer-complaints/">CFPB Consumer Complaint Database</a> · Retrieved ' +
+        esc(data.downloaded) +
+        ' · <a href="' +
+        esc(data.source) +
+        '">Original CSV</a>';
+      $("dates").textContent =
+        "Evaluation window · " +
+        date(r.days[56]) +
+        " – " +
+        date(r.days[83]) +
+        " · 28 days";
+      $("compare").innerHTML =
+        '<p>Mean absolute error in complaints per company per day. Lower is better. Each forecast used only earlier days in this snapshot.</p><div class="mini">' +
+        [
+          ["Ridge regression", r.mae],
+          ["4-week weekday mean", r.season],
+          ["Previous week", r.lag],
+        ]
+          .map(
+            ([k, v]) =>
+              "<div><small>" + k + "</small><b>" + v.toFixed(2) + "</b></div>",
+          )
+          .join("") +
+        "</div><p>" +
+        (r.mae <= Math.min(r.season, r.lag)
+          ? "Ridge had the lowest error."
+          : "The " +
+            (r.season <= r.lag ? "four-week weekday mean" : "previous week") +
+            " was more accurate. Prefer it for volume planning.") +
+        " The queue uses ridge residuals for investigation. No verified incident labels are available to measure alert precision.</p>";
+      render();
+    }
+    function render() {
+      let b = $("company").value,
+        all = r.alerts.filter((a) => !b || a.b === b),
+        items = all.filter(
+          (a) =>
+            $("state").value === "All statuses" ||
+            statusOf(a) === $("state").value,
+        );
+      $("metrics").innerHTML = [
+        [
+          "Source complaints",
+          fmt(data.total),
+          r.banks.size + " companies · 84 days",
+        ],
+        ["Monitored companies", r.cohort.length, "Qualified on first 28 days"],
+        ["Flagged company-days", r.alerts.length, "Company-day exceptions"],
+        [
+          "Awaiting action",
+          r.alerts.filter((a) => statusOf(a) !== "Closed").length,
+          "Across monitored companies",
+        ],
+      ]
+        .map(
+          (x) =>
+            '<div class="panel"><span class="muted">' +
+            x[0] +
+            '</span><b class="value">' +
+            x[1] +
+            "</b><small>" +
+            x[2] +
+            "</small></div>",
+        )
+        .join("");
+      const series = r.days.slice(56).map((d, i) => {
+        let rows = r.tests.filter((a) => a.t === 56 + i && (!b || a.b === b));
+        return [
+          d,
+          ...["actual", "expected"].map((k) =>
+            rows.reduce((s, a) => s + a[k], 0),
+          ),
+        ];
+      });
+      const top =
+          Math.ceil(Math.max(...series.flatMap((s) => s.slice(1))) / 4) * 4,
+        X = (i) => 45 + 34 * i,
+        Y = (v) => 174 - (v * 154) / top;
+      $("plot").innerHTML =
+        '<svg class="chart" role="img" aria-label="Actual and predicted daily volume" viewBox="0 0 990 207">' +
+        [0, 1, 2, 3, 4]
+          .map(
+            (i) =>
+              '<path d="M45 ' +
+              Y((top * i) / 4) +
+              'h918" stroke="#e3eaee"/><text x="35" text-anchor="end" y="' +
+              (Y((top * i) / 4) + 4) +
+              '" fill="#51697a" font-size="12">' +
+              (top * i) / 4 +
+              "</text>",
+          )
+          .join("") +
+        [2, 1]
+          .map(
+            (k) =>
+              '<polyline fill="none" stroke="' +
+              (k === 1 ? "#007d72" : "#8499af") +
+              '" stroke-width="2.8" stroke-dasharray="' +
+              (k === 1 ? "none" : "6 5") +
+              '" points="' +
+              series.map((s, i) => X(i) + "," + Y(s[k])).join(" ") +
+              '"/>',
+          )
+          .join("") +
+        series
+          .map(
+            ([d, y, p], i) =>
+              '<circle cx="' +
+              X(i) +
+              '" cy="' +
+              Y(y) +
+              '" r="4.5" stroke="white" fill="' +
+              (all.some((a) => a.date === d) ? "#e26c18" : "#007d72") +
+              '"><title>' +
+              date(d) +
+              " • " +
+              y +
+              " observed / " +
+              dec(p) +
+              " expected</title></circle>" +
+              (i % 4 === 0 || i === 27
+                ? '<text x="' +
+                  X(i) +
+                  '" y="198" text-anchor="middle" fill="#51697a" font-size="12">' +
+                  date(d) +
+                  "</text>"
+                : ""),
+          )
+          .join("") +
+        "</svg>";
+      $("forecast").textContent =
+        "Day after snapshot · ridge estimate " +
+        dec(r.next.filter((a) => !b || a.b === b).reduce((s, a) => s + a.n, 0));
+      $("queue").textContent = "Review queue (" + items.length + ")";
+      if (!items.includes(active)) active = items[0];
+      $("list").innerHTML =
+        items
+          .map(
+            (a, i) =>
+              '<button data-i="' +
+              i +
+              '" class="case ' +
+              (active === a ? "selected" : "") +
+              '"><div class="row"><small>' +
+              date(a.date) +
+              " · " +
+              statusOf(a) +
+              '</small><span class="pill">+' +
+              dec(a.excess) +
+              " above estimate</span></div><strong>" +
+              esc(a.b) +
+              '</strong><div class="muted">' +
+              a.actual +
+              " received · " +
+              dec(a.expected) +
+              " expected</div></button>",
+          )
+          .join("") || "No matches. Change the company or status filter.";
+      document.querySelectorAll(".case").forEach(
+        (e) =>
+          (e.onclick = () => {
+            active = items[+e.dataset.i];
+            render();
+            if (innerWidth < 801) $("evidence").scrollIntoView();
+          }),
+      );
+      evidence();
+    }
+    function evidence() {
+      let a = active;
+      if (!a) {
+        $("evidence").textContent = "No matching cases to review.";
+        return;
+      }
+      let d = a.drivers[0],
+        memo = notes[a.id] || {},
+        task = recommend(d);
+      $("evidence").innerHTML =
+        '<span class="tag">Investigation brief · ' +
+        date(a.date) +
+        "</span><h2>" +
+        esc(a.b) +
+        '</h2><div class="mini"><div>Received<b>' +
+        a.actual +
+        "</b></div><div>Expected<b>" +
+        dec(a.expected) +
+        "</b></div><div>Score<b>" +
+        a.score.toFixed(2) +
+        "</b></div></div><h3>Largest increases by issue</h3><table><tr><th>Issue</th><th>Received</th><th>Prior avg.</th></tr>" +
+        a.drivers
+          .slice(0, 4)
+          .map(
+            (x) =>
+              "<tr><td>" +
+              esc(x.issue) +
+              "</td><td>" +
+              x.n +
+              "</td><td>" +
+              x.avg.toFixed(2) +
+              "</td></tr>",
+          )
+          .join("") +
+        "</table><small>Compared with the prior four matching weekdays. Company average " +
+        a.season.toFixed(2) +
+        '.</small><div class="notice" id="decision"><b>Recommended check</b><br>' +
+        task +
+        ' Verify against internal records before escalating.</div><label>Analyst note<textarea id="note" rows="2" maxlength="600" placeholder="Evidence, owner or next step">' +
+        esc(memo.note || "") +
+        '</textarea></label><div class="row"><select id="action" aria-label="Decision">' +
+        ["Open", "Investigating", "Closed"]
+          .map(
+            (s) =>
+              "<option " +
+              (statusOf(a) === s ? "selected" : "") +
+              ">" +
+              s +
+              "</option>",
+          )
+          .join("") +
+        '</select><button class="primary" id="save">Save review</button></div><small id="receipt" role="status">' +
+        (memo.time ? "Last saved " + esc(memo.time) : "") +
+        "</small>";
+      $("save").onclick = () => {
+        if ($("action").value === "Closed" && !$("note").value.trim()) {
+          $("receipt").textContent = "Add a reason to close this review.";
+          return;
+        }
+        notes[a.id] = {
+          state: $("action").value,
+          note: $("note").value,
+          time: new Date().toISOString(),
+        };
+        try {
+          localStorage.setItem("banksense1", JSON.stringify(notes));
+        } catch {
+          stored = false;
+          $("message").textContent = "Session only. Export before closing.";
+        }
+        render();
+      };
+    }
+    function csv(name, rows) {
+      let text = rows
+        .map((row) =>
+          row
+            .map(
+              (x) =>
+                '"' +
+                (typeof x === "string" && /^\s*[=+@-]/.test(x) ? "'" : "") +
+                String(x).replaceAll('"', '""') +
+                '"',
+            )
+            .join(","),
+        )
+        .join("\r\n");
+      let link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+      link.download = name + ".csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    }
+    $("export").onclick = () =>
+      csv("BankSense-reviews", [
+        [
+          "date",
+          "company",
+          "received",
+          "ridge",
+          "score",
+          "leading_issue",
+          "status",
+          "note",
+          "saved_utc",
+        ],
+        ...r.alerts.map((a) => [
+          a.date,
+          a.b,
+          a.actual,
+          a.expected,
+          a.score,
+          a.drivers[0]?.issue || "",
+          statusOf(a),
+          notes[a.id]?.note || "",
+          notes[a.id]?.time || "",
+        ]),
+      ]);
+    $("download").onclick = () =>
+      csv("BankSense-estimates", [
+        [
+          "date",
+          "company",
+          "received",
+          "ridge",
+          "weekday_mean",
+          "previous_week",
+        ],
+        ...r.tests.map((a) => [
+          a.date,
+          a.b,
+          a.actual,
+          a.expected,
+          a.season,
+          a.lag,
+        ]),
+      ]);
+    $("scan").onclick = () => {
+      $("message").textContent = "Fitting 29 daily models…";
+      setTimeout(run, 100);
+    };
+    $("state").onchange = $("company").onchange = render;
+    $("threshold").onchange = run;
+    $("company").innerHTML =
+      '<option value="">All monitored companies</option>';
+    run();
+    for (let a of r.cohort) $("company").add(new Option(a.b, a.b));
+  </script>
+</html>

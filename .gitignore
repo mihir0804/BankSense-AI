@@ -1,0 +1,7 @@
+__pycache__/
+*.tmp
+*.pyc
+.env*
+.DS_Store
+node_modules/
+runs/.pending-*/

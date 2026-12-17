@@ -1,2 +1,46 @@
-# BankSense-AI
-Credit card complaint monitoring with CFPB data, daily forecasts, anomaly detection and an analyst review dashboard.
+# BankSense AI | Credit card complaint monitoring
+
+**Problem statement** — Which companies experienced unexpected jumps in complaints, and which issues should an analyst investigate first?
+
+**Decision supported** — Prioritise a small review queue, inspect supporting counts, and document the next action. The software never contacts a company, changes accounts or makes credit decisions.
+
+![BankSense dashboard showing observed volume and the investigation queue](Dashboard.png)
+
+## What the analysis found
+
+On 6 November 2026, Synchrony Financial recorded 59 complaints against a forecast of 33.8. Fees or interest showed the largest increase relative to the prior four Fridays. An analyst could check billing changes and statement cycles before deciding whether to escalate.
+
+Across the evaluation window, a four-week weekday average edged out ridge regression for volume planning. The dashboard shows both estimates so reviewers can see when they disagree.
+
+## Run locally
+
+1. Download the repository ZIP and extract it. Open BankSense.html in a desktop browser. No installation, account or API key is needed for the bundled data.
+2. Select a company or click a case in the review queue. Inspect actual counts, the ridge prediction and the historical comparison by issue.
+3. Choose Investigating or Closed, enter a non-sensitive note and save. Closing requires a reason. Save before switching cases. Export queue includes all alerts at the selected cutoff regardless of filters. Export regularly because file-based browser storage can be cleared or unavailable.
+4. Under Model performance, download daily estimates for Power BI. Use date as the date field and company as a slicer. Plot daily sums of received, ridge and weekday_mean. The day after the snapshot is a retrospective forecast, not today.
+5. Run analysis refits the model on the embedded snapshot. To change data use the separate refresh instructions.
+
+## Refresh and unattended batch mode
+
+The online fetch needs Python 3.10+ with no third-party packages. Windows users with Python on PATH can run Update.cmd. The optional batch agent uses Node.js 22+ with no npm dependencies. In the extracted folder run
+
+    python refresh.py
+    node agent.js
+
+The refresh downloads 84 days ending 30 days ago to allow publication time. It rebuilds the local HTML. Reload the tab. For a dated replay use python refresh.py 2026-11-15. Source revisions may change counts. For offline rebuilding use python refresh.py --offline. Preserve the original ZIP for comparison. A download error stops refresh. The prior HTML remains available.
+
+For unattended use, schedule the two commands in sequence in the extracted folder, running the second only after success. No scheduler is installed. The batch agent ranks alerts, identifies growing issues, selects a recommended check by rules and creates brief.md and tasks.json under runs. Duplicate input and code produce the same run ID and skip rewriting. Overlapping windows can contain the same alert. Use the date and company ID field to reconcile them. Browser review notes stay separate from batch outputs. No outbound notifications are configured.
+
+## Data and method
+
+The [US CFPB public database](https://www.consumerfinance.gov/data-research/consumer-complaints/) covers published complaints, not all customers. Company size, publication lag and reporting behaviour affect counts. Companies include credit bureaus. The source URL and retrieval date are in snapshot.json. The importer validates unique complaint IDs, dates and product before grouping by receipt day, company and issue. Only aggregates are retained.
+
+The supplied 24 August through 15 November 2026 snapshot contains 25,956 complaints across 280 companies. An initial 28-day threshold of 84 complaints identifies 17 companies. The next 28 days supply initial training examples. The last 28 days test 476 company-day predictions. Each day a pooled ridge regression with penalty 10 and unpenalised intercept refits on earlier observations. Inputs use lags 1, 2 and 7, trailing 7 and 28 day means, the mean of four matching weekdays and weekday indicators. Negative predictions are clipped at zero.
+
+Review when observed minus predicted is at least five and that excess divided by the square root of max(1, predicted) is at least 2.5. Nine records qualify in the bundled run. Issue contributions are descriptive comparisons against four prior matching weekdays, not causal explanations. This prioritisation score is a heuristic and has no calibrated probability interpretation.
+
+Ridge mean absolute error was 3.52 complaints per company-day compared with 3.46 for the matching weekday average and 4.33 for the previous week. Prefer the weekday average for planning in this window. Evaluate multiple windows and obtain analyst labels before measuring alert precision or claiming operational savings. The replay uses the current snapshot, not historical publication vintages. No real-time bank feed, multi-user access controls or production approval is included.
+
+## Verification
+
+Run node test.js for data checks, finite predictions, alert consistency and time ordering. The included runs folder contains real output. Running node agent.js with unchanged inputs reports Already processed. Review engine.js for model and recommendation logic, template.html for dashboard behaviour, and refresh.py for source ingestion.

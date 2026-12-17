@@ -1,0 +1,391 @@
+{
+  "source": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?product=Credit+card&format=csv&no_aggs=true&date_received_min=2026-08-24&date_received_max=2026-11-15",
+  "downloaded": "2026-12-17",
+  "id": "2026-11-15-642ef8c5ced4",
+  "tasks": [
+    {
+      "b": "TRANSUNION INTERMEDIATE HOLDINGS, INC.",
+      "t": 75,
+      "date": "2026-11-07",
+      "expected": 1.0234666883972774,
+      "actual": 11,
+      "season": 1.5,
+      "lag": 1,
+      "excess": 9.976533311602722,
+      "score": 9.861495958093641,
+      "drivers": [
+        {
+          "issue": "Getting a credit card",
+          "n": 8,
+          "avg": 1.25,
+          "diff": 6.75
+        },
+        {
+          "issue": "Incorrect information on your report",
+          "n": 3,
+          "avg": 0,
+          "diff": 3
+        }
+      ],
+      "id": "2026-11-07|TRANSUNION INTERMEDIATE HOLDINGS, INC.",
+      "recommendation": "Check application processing delays and recent acquisition campaigns.",
+      "requiresReview": true
+    },
+    {
+      "b": "Experian Information Solutions Inc.",
+      "t": 83,
+      "date": "2026-11-15",
+      "expected": 2.0702044892139697,
+      "actual": 13,
+      "season": 2.75,
+      "lag": 4,
+      "excess": 10.92979551078603,
+      "score": 7.596357820655873,
+      "drivers": [
+        {
+          "issue": "Incorrect information on your report",
+          "n": 5,
+          "avg": 0,
+          "diff": 5
+        },
+        {
+          "issue": "Getting a credit card",
+          "n": 7,
+          "avg": 2.75,
+          "diff": 4.25
+        },
+        {
+          "issue": "Problem with a purchase shown on your statement",
+          "n": 1,
+          "avg": 0,
+          "diff": 1
+        }
+      ],
+      "id": "2026-11-15|Experian Information Solutions Inc.",
+      "recommendation": "Review dispute turnaround and credit reporting updates.",
+      "requiresReview": true
+    },
+    {
+      "b": "GOLDMAN SACHS BANK USA",
+      "t": 75,
+      "date": "2026-11-07",
+      "expected": 7.762699672950712,
+      "actual": 20,
+      "season": 6.5,
+      "lag": 6,
+      "excess": 12.237300327049288,
+      "score": 4.392170861733239,
+      "drivers": [
+        {
+          "issue": "Problem with a purchase shown on your statement",
+          "n": 15,
+          "avg": 4,
+          "diff": 11
+        },
+        {
+          "issue": "Fees or interest",
+          "n": 2,
+          "avg": 0.25,
+          "diff": 1.75
+        },
+        {
+          "issue": "Closing your account",
+          "n": 1,
+          "avg": 0,
+          "diff": 1
+        },
+        {
+          "issue": "Problem with a company's investigation into an existing problem",
+          "n": 1,
+          "avg": 0.25,
+          "diff": 0.75
+        },
+        {
+          "issue": "Getting a credit card",
+          "n": 1,
+          "avg": 0.5,
+          "diff": 0.5
+        }
+      ],
+      "id": "2026-11-07|GOLDMAN SACHS BANK USA",
+      "recommendation": "Check dispute intake, merchant patterns and chargeback backlogs.",
+      "requiresReview": true
+    },
+    {
+      "b": "SYNCHRONY FINANCIAL",
+      "t": 74,
+      "date": "2026-11-06",
+      "expected": 33.83279269613268,
+      "actual": 59,
+      "season": 30.75,
+      "lag": 38,
+      "excess": 25.167207303867322,
+      "score": 4.326792842285821,
+      "drivers": [
+        {
+          "issue": "Fees or interest",
+          "n": 17,
+          "avg": 6.5,
+          "diff": 10.5
+        },
+        {
+          "issue": "Problem with a purchase shown on your statement",
+          "n": 15,
+          "avg": 7.25,
+          "diff": 7.75
+        },
+        {
+          "issue": "Closing your account",
+          "n": 9,
+          "avg": 4.25,
+          "diff": 4.75
+        },
+        {
+          "issue": "Advertising and marketing, including promotional offers",
+          "n": 4,
+          "avg": 1.5,
+          "diff": 2.5
+        },
+        {
+          "issue": "Trouble using your card",
+          "n": 4,
+          "avg": 1.75,
+          "diff": 2.25
+        },
+        {
+          "issue": "Other features, terms, or problems",
+          "n": 5,
+          "avg": 3.75,
+          "diff": 1.25
+        },
+        {
+          "issue": "Getting a credit card",
+          "n": 3,
+          "avg": 2,
+          "diff": 1
+        },
+        {
+          "issue": "Incorrect information on your report",
+          "n": 1,
+          "avg": 0.5,
+          "diff": 0.5
+        }
+      ],
+      "id": "2026-11-06|SYNCHRONY FINANCIAL",
+      "recommendation": "Check fee changes and statement cycles with billing operations.",
+      "requiresReview": true
+    },
+    {
+      "b": "NAVY FEDERAL CREDIT UNION",
+      "t": 60,
+      "date": "2026-10-23",
+      "expected": 4.17883389903611,
+      "actual": 13,
+      "season": 4,
+      "lag": 3,
+      "excess": 8.82116610096389,
+      "score": 4.315175320676696,
+      "drivers": [
+        {
+          "issue": "Problem with a purchase shown on your statement",
+          "n": 9,
+          "avg": 3.25,
+          "diff": 5.75
+        },
+        {
+          "issue": "Other features, terms, or problems",
+          "n": 3,
+          "avg": 0.25,
+          "diff": 2.75
+        },
+        {
+          "issue": "Closing your account",
+          "n": 1,
+          "avg": 0,
+          "diff": 1
+        }
+      ],
+      "id": "2026-10-23|NAVY FEDERAL CREDIT UNION",
+      "recommendation": "Check dispute intake, merchant patterns and chargeback backlogs.",
+      "requiresReview": true
+    },
+    {
+      "b": "Experian Information Solutions Inc.",
+      "t": 57,
+      "date": "2026-10-20",
+      "expected": 4.53475959481682,
+      "actual": 12,
+      "season": 3.25,
+      "lag": 2,
+      "excess": 7.46524040518318,
+      "score": 3.5056347384828817,
+      "drivers": [
+        {
+          "issue": "Getting a credit card",
+          "n": 10,
+          "avg": 3.25,
+          "diff": 6.75
+        },
+        {
+          "issue": "Incorrect information on your report",
+          "n": 1,
+          "avg": 0,
+          "diff": 1
+        },
+        {
+          "issue": "Problem with a purchase shown on your statement",
+          "n": 1,
+          "avg": 0,
+          "diff": 1
+        }
+      ],
+      "id": "2026-10-20|Experian Information Solutions Inc.",
+      "recommendation": "Check application processing delays and recent acquisition campaigns.",
+      "requiresReview": true
+    },
+    {
+      "b": "CAPITAL ONE FINANCIAL CORPORATION",
+      "t": 67,
+      "date": "2026-10-30",
+      "expected": 55.24784087065799,
+      "actual": 77,
+      "season": 53.25,
+      "lag": 55,
+      "excess": 21.75215912934201,
+      "score": 2.926474314187364,
+      "drivers": [
+        {
+          "issue": "Problem with a purchase shown on your statement",
+          "n": 23,
+          "avg": 14,
+          "diff": 9
+        },
+        {
+          "issue": "Closing your account",
+          "n": 12,
+          "avg": 4.75,
+          "diff": 7.25
+        },
+        {
+          "issue": "Getting a credit card",
+          "n": 8,
+          "avg": 4.75,
+          "diff": 3.25
+        },
+        {
+          "issue": "Other features, terms, or problems",
+          "n": 12,
+          "avg": 9.25,
+          "diff": 2.75
+        },
+        {
+          "issue": "Problem with a company's investigation into an existing problem",
+          "n": 4,
+          "avg": 1.5,
+          "diff": 2.5
+        },
+        {
+          "issue": "Struggling to pay your bill",
+          "n": 3,
+          "avg": 1.25,
+          "diff": 1.75
+        },
+        {
+          "issue": "Improper use of your report",
+          "n": 1,
+          "avg": 0,
+          "diff": 1
+        },
+        {
+          "issue": "Trouble using your card",
+          "n": 4,
+          "avg": 3.25,
+          "diff": 0.75
+        }
+      ],
+      "id": "2026-10-30|CAPITAL ONE FINANCIAL CORPORATION",
+      "recommendation": "Check dispute intake, merchant patterns and chargeback backlogs.",
+      "requiresReview": true
+    },
+    {
+      "b": "TRANSUNION INTERMEDIATE HOLDINGS, INC.",
+      "t": 71,
+      "date": "2026-11-03",
+      "expected": 5.483606706946274,
+      "actual": 12,
+      "season": 4.75,
+      "lag": 6,
+      "excess": 6.516393293053726,
+      "score": 2.7827496611773284,
+      "drivers": [
+        {
+          "issue": "Getting a credit card",
+          "n": 8,
+          "avg": 4.25,
+          "diff": 3.75
+        },
+        {
+          "issue": "Incorrect information on your report",
+          "n": 4,
+          "avg": 0.25,
+          "diff": 3.75
+        }
+      ],
+      "id": "2026-11-03|TRANSUNION INTERMEDIATE HOLDINGS, INC.",
+      "recommendation": "Check application processing delays and recent acquisition campaigns.",
+      "requiresReview": true
+    },
+    {
+      "b": "CITIBANK, N.A.",
+      "t": 79,
+      "date": "2026-11-11",
+      "expected": 55.52755435975971,
+      "actual": 75,
+      "season": 54.25,
+      "lag": 48,
+      "excess": 19.472445640240288,
+      "score": 2.6131613561709295,
+      "drivers": [
+        {
+          "issue": "Problem with a purchase shown on your statement",
+          "n": 34,
+          "avg": 20.75,
+          "diff": 13.25
+        },
+        {
+          "issue": "Closing your account",
+          "n": 16,
+          "avg": 4.25,
+          "diff": 11.75
+        },
+        {
+          "issue": "Incorrect information on your report",
+          "n": 3,
+          "avg": 1.5,
+          "diff": 1.5
+        },
+        {
+          "issue": "Other features, terms, or problems",
+          "n": 7,
+          "avg": 6.25,
+          "diff": 0.75
+        },
+        {
+          "issue": "Fees or interest",
+          "n": 6,
+          "avg": 5.5,
+          "diff": 0.5
+        },
+        {
+          "issue": "Struggling to pay your bill",
+          "n": 1,
+          "avg": 0.5,
+          "diff": 0.5
+        }
+      ],
+      "id": "2026-11-11|CITIBANK, N.A.",
+      "recommendation": "Check dispute intake, merchant patterns and chargeback backlogs.",
+      "requiresReview": true
+    }
+  ]
+}
