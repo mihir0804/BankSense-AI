@@ -16,3 +16,16 @@ assert.match(answer("Forecast for tomorrow", r).text, /ridge estimates/);
 assert.match(answer("How many complaints?", r).text, /combined/);
 assert.match(answer("What stock should I invest in?", r).text, /Ask about/);
 console.log("PASS: topic routing and analyst follow-up");
+const sync = r.cohort.find((a) => a.b.includes("SYNCHRONY"));
+if (sync) {
+  assert.match(
+    answer("How many complaints?", r, null, sync.b).text,
+    /SYNCHRONY/,
+  );
+  const alert = r.alerts.find((a) => a.b === sync.b);
+  if (alert)
+    assert.equal(
+      answer("What should I check next?", r, alert.id, sync.b).context,
+      alert.id,
+    );
+}

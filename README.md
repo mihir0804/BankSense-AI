@@ -1,6 +1,6 @@
 # BankSense AI | Credit card complaint monitoring
 
-[Open live demo](https://mihir0804.github.io/BankSense-AI/BankSense.html?v=2) · [Read the case study](CASE-STUDY.md) · [Run the private workflow](GUIDE.md)
+[Open live demo](https://mihir0804.github.io/BankSense-AI/BankSense.html?v=3) · [Read the case study](CASE-STUDY.md) · [Run the private workflow](GUIDE.md)
 **Historical evaluation** · [93,333 complaints across four periods](validation/README.md) · 1,932 company-day forecasts · 45 review flags. The public demo shows the final period.
 
 
@@ -9,6 +9,12 @@
 **Decision supported** — Prioritise a small review queue, inspect supporting counts, and document the next action. The software never contacts a company, changes accounts or makes credit decisions.
 
 ![BankSense dashboard showing observed volume and the investigation queue](Dashboard.png)
+
+## See the workflow in action
+
+[How to interpret the two periods](RUNBOOK.md) · [Daily report runs](https://github.com/mihir0804/BankSense-AI/actions/workflows/complaints.yml)
+
+The public dashboard compares a frozen case study with a separately processed n8n batch. The daily cloud job generates a new downloadable report. The private service keeps analyst decisions in PostgreSQL.
 
 ## What the analysis found
 

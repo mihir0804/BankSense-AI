@@ -71,7 +71,7 @@ const analyst = (() => {
     "experian",
     "clgf",
   ];
-  function answer(question, r, previous = null) {
+  function answer(question, r, previous = null, scope = "") {
     const q = question
       .trim()
       .toLowerCase()
@@ -82,7 +82,8 @@ const analyst = (() => {
       ({ b }) =>
         names.some(
           (n) =>
-            (b.toLowerCase().includes(n) || (n === "chase" && b.includes("JPMORGAN"))) &&
+            (b.toLowerCase().includes(n) ||
+              (n === "chase" && b.includes("JPMORGAN"))) &&
             new RegExp("\\b" + n + "\\b").test(q),
         ) || q.includes(b.toLowerCase()),
     );
@@ -91,7 +92,11 @@ const analyst = (() => {
     if (
       !intent ||
       matches.length > 1 ||
-      (!matches.length && /\b(for|at|from|about|of) (?!the |all |this |data|complaints|companies|tomorrow|next |forecast|alerts|these |model|records|cases|our |a |my )\w+/.test(q) && !["source","model"].includes(intent)) ||
+      (!matches.length &&
+        /\b(for|at|from|about|of) (?!the |all |this |data|complaints|companies|tomorrow|next |forecast|alerts|these |model|records|cases|our |a |my )\w+/.test(
+          q,
+        ) &&
+        !["source", "model"].includes(intent)) ||
       /\b(stock|invest|fraud|guilty|account number|loan|profits?|personal|customer details|password|salary|rbi|sbi|hdfc|icici)\b/.test(
         q,
       )
@@ -99,10 +104,13 @@ const analyst = (() => {
       return say(
         "Ask about one monitored company, a complaint spike, the forecast, model errors or data coverage. Use a monitored company name or try a suggested question.",
       );
-    const b = matches[0]?.b;
+    const prior = previous && r.alerts.find((a) => a.id === previous);
+    const follow =
+      !matches.length && ["reason", "next"].includes(intent) && prior;
+    const b = matches[0]?.b || (follow && prior.b) || scope;
     const all = r.alerts.filter((a) => !b || a.b === b);
     const selected =
-      (!b &&
+      (follow &&
         ["reason", "next"].includes(intent) &&
         previous &&
         r.alerts.find((a) => a.id === previous)) ||

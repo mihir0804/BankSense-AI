@@ -319,10 +319,515 @@
       margin: 5px 4px 0 0;
       padding: 6px 10px;
     }
+    :root {
+      --ink: #122f30;
+      --accent: #c0f59b;
+      --dark: #082d2c;
+      --line: #d8e1dc;
+      scroll-behavior: smooth;
+      scroll-padding-top: 92px;
+    }
+    body {
+      background: #f3f5f1;
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #062825f7;
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #ffffff21;
+    }
+    #progress {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 2px;
+      transform-origin: left;
+      background: var(--accent);
+      transform: scaleX(0);
+    }
+    .wrap,
+    main {
+      max-width: 1400px;
+      padding: 18px 5%;
+    }
+    nav {
+      display: flex;
+      gap: 25px;
+    }
+    nav a,
+    .brand {
+      color: #e3eeea;
+      text-decoration: none;
+    }
+    nav a {
+      font-size: 14px;
+      padding: 6px 0;
+    }
+    nav a:hover,
+    nav a.current {
+      color: var(--accent);
+      box-shadow: 0 1px var(--accent);
+    }
+    .brand b {
+      color: var(--accent);
+    }
+    .logo rect {
+      fill: var(--accent);
+    }
+    #range {
+      font-size: 12px;
+      color: #c7ded4;
+    }
+    #intro {
+      background:
+        radial-gradient(ellipse at 80% 40%, #154b42 0, transparent 58%),
+        linear-gradient(125deg, #062825, #0b3431);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    #intro .wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 6%;
+      padding-block: clamp(48px, 6vw, 96px);
+    }
+    #intro h1 {
+      font:
+        500 clamp(44px, 5.1vw, 78px)/1.03 Georgia,
+        serif;
+      letter-spacing: -0.049em;
+      margin: 23px 0;
+    }
+    #intro em {
+      color: var(--accent);
+    }
+    #intro p {
+      color: #c6ddd5;
+      font-size: 17px;
+      max-width: 485px;
+      line-height: 1.58;
+    }
+    #intro a {
+      text-decoration: none;
+      color: #fff;
+      font-weight: 600;
+    }
+    #intro .primary {
+      color: var(--dark);
+      background: var(--accent);
+      padding: 14px 20px;
+      border-radius: 9px;
+    }
+    .eyebrow,
+    .tag {
+      font:
+        600 11px/1.4 ui-monospace,
+        monospace;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+    .eyebrow {
+      color: var(--accent);
+    }
+    .heroactions {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    #spot {
+      border: 1px solid #b9e3cd38;
+      border-radius: 20px;
+      background: linear-gradient(125deg, #ffffff0c, #001f1d64);
+      box-shadow: 0 30px 70px #00161333;
+      padding: clamp(16px, 2.3vw, 36px);
+      min-width: 0;
+      will-change: transform;
+    }
+    #spot h2 {
+      font-size: clamp(16px, 1.5vw, 22px);
+      margin: 14px 0 6px;
+      letter-spacing: -0.5px;
+    }
+    #spot small {
+      color: #c6dfd4;
+    }
+    #spot strong {
+      font-size: 36px;
+      letter-spacing: -1.5px;
+    }
+    #spot svg {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+    }
+    .legend {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .divider {
+      border-top: 1px solid #ffffff2d;
+      padding-top: 12px;
+    }
+    #spot button {
+      padding: 5px 10px;
+      color: var(--accent);
+      background: none;
+      border-color: #ffffff52;
+    }
+    main {
+      padding-block: 38px 64px;
+    }
+    main h1,
+    main .heading {
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.25;
+      letter-spacing: -1.3px;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 22px;
+      letter-spacing: -0.65px;
+    }
+    h3 {
+      font-size: 16px;
+    }
+    .panel,
+    details {
+      padding: clamp(17px, 2.1vw, 30px);
+      border-color: var(--line);
+      border-radius: 17px;
+      box-shadow: 0 3px 7px #0d383403;
+    }
+    .metrics {
+      margin: 18px 0;
+      gap: 16px;
+    }
+    .metrics .panel {
+      position: relative;
+      overflow: hidden;
+      padding: 20px 24px;
+    }
+    .value {
+      font-size: 34px;
+      letter-spacing: -1.6px;
+      font-weight: 550;
+    }
+    .metrics .panel:before {
+      content: "";
+      position: absolute;
+      right: 18px;
+      top: 22px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #50a993;
+    }
+    .metrics .panel:nth-child(3):before {
+      background: #ed8b46;
+    }
+    #message {
+      font-size: 13px;
+      font-weight: 400;
+      margin: 4px 0 14px;
+    }
+    #monitor,
+    #reviews,
+    #assistant,
+    #method {
+      scroll-margin-top: 4px;
+    }
+    button,
+    .primary,
+    select,
+    input,
+    textarea {
+      transition:
+        background 0.2s,
+        border-color 0.2s,
+        box-shadow 0.2s;
+    }
+    button:hover {
+      background: #eff7f4;
+    }
+    .primary {
+      background: #0a5b4d;
+    }
+    .primary:hover {
+      background: #087663;
+    }
+    .grid {
+      gap: 18px;
+    }
+    .case {
+      padding: 17px 12px;
+    }
+    .case strong {
+      display: block;
+      margin: 6px 0;
+      font-weight: 600;
+    }
+    .selected {
+      background: #ebf6ec;
+      border-color: #96c8ae;
+    }
+    .notice {
+      background: #ecf5ef;
+    }
+    .mini > div {
+      background: #f4f7f4;
+      padding: 12px;
+      border-radius: 10px;
+    }
+    #assistant {
+      background: linear-gradient(115deg, #fff 55%, #eaf5e8);
+      margin-top: 18px;
+    }
+    #ask input {
+      padding: 14px;
+    }
+    #ask button {
+      padding-inline: 24px;
+    }
+    .prompt {
+      margin-top: 10px;
+    }
+    #readout {
+      padding: 9px 12px;
+      background: #f3f7f5;
+      min-height: 38px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin: 8px 0;
+    }
+    #plot circle {
+      cursor: pointer;
+    }
+    #plot circle:hover,
+    #plot circle:focus {
+      stroke: #052e2a;
+      stroke-width: 3;
+    }
+    #reviews .list {
+      max-height: 660px;
+    }
+    .list {
+      scrollbar-width: thin;
+    }
+    #method .mini b {
+      color: #0c614c;
+    }
+    .chapter {
+      display: flex;
+      align-items: baseline;
+      gap: 15px;
+      margin: 35px 0 15px;
+    }
+    .chapter h2 {
+      margin: 0;
+    }
+    .chapter span {
+      color: #487366;
+      font: 13px monospace;
+    }
+    #walk {
+      background: #e3eee3;
+      border-radius: 18px;
+      margin-top: 24px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+    #walk p {
+      margin: 0;
+      color: #33534d;
+    }
+    #walk b {
+      display: block;
+      margin-bottom: 6px;
+    }
+    .reveal {
+      animation: enter 0.6s ease both;
+    }
+    @keyframes enter {
+      from {
+        opacity: 0.25;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @keyframes barIn {
+      from {
+        transform: scaleY(0.02);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+    #spot rect {
+      transform-origin: bottom;
+      transform-box: fill-box;
+      animation: barIn 0.55s both;
+    }
+    @media (max-width: 980px) {
+      #range {
+        display: none;
+      }
+      #intro .wrap {
+        gap: 4%;
+      }
+      .metrics .panel:before {
+        display: none;
+      }
+      .metrics .panel {
+        padding: 16px;
+      }
+      .mini > div {
+        padding: 7px;
+      }
+      main,
+      .wrap {
+        padding-inline: 4%;
+      }
+    }
+    @media (max-width: 760px) {
+      #intro .wrap {
+        grid-template-columns: 1fr;
+        padding-block: 34px;
+        gap: 28px;
+      }
+      #intro h1 {
+        font-size: clamp(40px, 10vw, 62px);
+      }
+      #intro p {
+        font-size: 15px;
+      }
+      .heroactions {
+        gap: 16px;
+        margin-top: 20px;
+      }
+      header .wrap {
+        padding-block: 10px;
+        gap: 8px;
+      }
+      nav {
+        gap: 15px;
+        max-width: 100%;
+        overflow: auto;
+      }
+      nav a {
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      #walk {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .metrics {
+        gap: 10px;
+      }
+      .metrics small {
+        font-size: 11px;
+      }
+      .value {
+        font-size: 27px;
+      }
+      .metrics .panel {
+        padding: 13px;
+      }
+      #reviews .list {
+        max-height: 275px;
+      }
+      .chart {
+        min-width: 580px;
+      }
+      #company {
+        width: 100%;
+      }
+      .mini small {
+        font-size: 11px;
+      }
+      main {
+        padding-top: 22px;
+      }
+      #spot h2 {
+        margin-top: 8px;
+      }
+      .brand {
+        font-size: 19px;
+      }
+      .logo {
+        width: 27px;
+        height: 27px;
+      }
+      #spot strong {
+        font-size: 29px;
+      }
+      :root {
+        scroll-padding-top: 108px;
+      }
+    }
+    @media (max-width: 580px) {
+      header .wrap {
+        display: block;
+      }
+      nav {
+        justify-content: space-between;
+        margin-top: 6px;
+        gap: 6px;
+      }
+      .chapter {
+        margin-top: 22px;
+      }
+      #spot small {
+        font-size: 11px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        scroll-behavior: auto;
+      }
+      *,
+      #spot rect,
+      .reveal {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    @media print {
+      header,
+      #intro,
+      #ask,
+      #walk,
+      .chapter,
+      #assistant {
+        display: none;
+      }
+      .reveal {
+        animation: none;
+      }
+      main {
+        padding: 0;
+      }
+    }
   </style>
   <header>
     <div class="wrap">
-      <div class="brand">
+      <a class="brand" href="#intro">
         <svg class="logo" width="34" height="34" viewBox="0 0 36 36">
           <rect width="36" height="36" rx="10" fill="#5edac5" />
           <path
@@ -330,33 +835,122 @@
             stroke="#0b2536"
             stroke-width="3.6"
           /></svg
-        >BankSense <b>AI</b>
-      </div>
-      <span class="sub">US consumer finance &nbsp; / &nbsp; Credit cards</span
-      ><span id="range"></span>
+        >BankSense <b>AI</b></a
+      >
+      <nav aria-label="Dashboard">
+        <a href="#monitor">Overview</a><a href="#reviews">Reviews</a
+        ><a href="#assistant">Analyst</a><a href="#method">Model</a>
+      </nav>
+      <span id="range"></span>
     </div>
+    <div id="progress"></div>
   </header>
-  <main>
-    <div class="row">
+  <section id="intro">
+    <div class="wrap">
       <div>
-        <span class="tag">Complaint operations</span>
-        <h1>Daily exception review</h1>
+        <span class="eyebrow"
+          >US credit cards &nbsp; / &nbsp; Complaint intelligence</span
+        >
+        <h1>Which complaints<br />need a <em>closer look?</em></h1>
+        <p>
+          Spot unusual jumps in complaints, see which issues changed most and
+          choose what your team should investigate first.
+        </p>
+        <small
+          id="batchTitle"
+          style="display: block; color: #a9ccc0; margin-top: 15px"
+        ></small>
+        <div class="heroactions">
+          <a class="primary" href="#reviews">Review exceptions &nbsp; ↓</a
+          ><a href="#assistant">Ask BankSense ↗</a>
+        </div>
+      </div>
+      <div id="spot" aria-label="Featured investigation"></div>
+    </div>
+  </section>
+  <main>
+    <div id="monitor" class="row">
+      <div>
+        <span class="tag">01 &nbsp; / &nbsp; Portfolio overview</span>
+        <h2 class="heading">Complaint activity</h2>
       </div>
       <div class="row">
-        <button id="export">Export queue ↓</button
+        <select id="period" hidden aria-label="Reporting period">
+          <option value="case">Case study · 15 Nov 2026</option>
+          <option value="batch">n8n run · 17 Nov 2026</option></select
+        ><button id="export">Export all flags ↓</button
         ><button class="primary" id="scan">Run analysis</button>
       </div>
     </div>
-    <p>
-      <b>Problem</b> &nbsp; Which companies saw unusual jumps in credit card
-      complaints, and what should analysts check first?
-    </p>
     <div id="message" role="status"></div>
     <div id="metrics" class="metrics"></div>
-    <section class="panel" style="margin-bottom: 16px">
+    <section class="panel">
+      <div class="row">
+        <div>
+          <h2>Daily complaints</h2>
+          <small id="dates"></small>
+        </div>
+        <select id="company" aria-label="Company"></select>
+      </div>
+      <div class="scroll" id="plot"></div>
+      <div id="readout"></div>
+      <div class="row">
+        <small
+          ><b style="color: #007d72">━ Observed</b> &nbsp; · · · Ridge estimate
+          &nbsp; <b class="dot">●</b> Review day</small
+        ><small id="forecast"></small>
+      </div>
+    </section>
+    <div id="walk">
+      <div>
+        <b>01 &nbsp; Detect</b>
+        <p>
+          Compare counts with the forecast for each company. Orange points mark
+          dates with a flagged company.
+        </p>
+      </div>
+      <div>
+        <b>02 &nbsp; Investigate</b>
+        <p>
+          Compare issue counts with the previous four matching weekdays. Look
+          for a change worth checking.
+        </p>
+      </div>
+      <div>
+        <b>03 &nbsp; Decide</b>
+        <p>
+          Record a next step or a reason for closure. A flag alone cannot
+          confirm a service failure.
+        </p>
+      </div>
+    </div>
+    <div id="reviews">
+      <div class="chapter">
+        <span>02 /</span>
+        <h2>Investigate a change</h2>
+        <button id="reset">All companies</button>
+      </div>
+      <div class="grid">
+        <section class="panel">
+          <div class="row">
+            <h2 id="queue"></h2>
+            <select id="state" aria-label="Review status">
+              <option>All statuses</option>
+              <option>Open</option>
+              <option>Investigating</option>
+              <option>Closed</option>
+            </select>
+          </div>
+          <p>Higher scores mean a larger jump relative to expected volume.</p>
+          <div class="list" id="list"></div>
+        </section>
+        <section class="panel" id="evidence"></section>
+      </div>
+    </div>
+    <section id="assistant" class="panel" style="margin-bottom: 16px">
       <div class="row">
         <h2>Ask BankSense</h2>
-        <small>Local analyst · full snapshot · no chat data sent</small>
+        <small><span id="scope"></span> · Questions stay on this device</small>
       </div>
       <div id="dialogue" aria-live="polite"></div>
       <form id="ask">
@@ -375,39 +969,7 @@
       <button class="prompt">Show the highest score</button>
       <button id="clearChat" class="prompt">Clear chat</button>
     </section>
-    <section class="panel">
-      <div class="row">
-        <div>
-          <h2>Daily complaints</h2>
-          <small id="dates"></small>
-        </div>
-        <select id="company" aria-label="Company"></select>
-      </div>
-      <div class="scroll" id="plot"></div>
-      <div class="row">
-        <small
-          ><b style="color: #007d72">━ Observed</b> &nbsp; · · · Ridge estimate
-          &nbsp; <b class="dot">●</b> Review day</small
-        ><small id="forecast"></small>
-      </div>
-    </section>
-    <div class="grid">
-      <section class="panel">
-        <div class="row">
-          <h2 id="queue"></h2>
-          <select id="state" aria-label="Review status">
-            <option>All statuses</option>
-            <option>Open</option>
-            <option>Investigating</option>
-            <option>Closed</option>
-          </select>
-        </div>
-        <p>Ranked by excess relative to expected volume.</p>
-        <div class="list" id="list"></div>
-      </section>
-      <section class="panel" id="evidence"></section>
-    </div>
-    <details open>
+    <details id="method" open>
       <summary>Model performance and decision</summary>
       <div id="compare"></div>
       <button id="download">Download daily estimates CSV</button>
@@ -447,15 +1009,20 @@
     </details>
     <footer>
       <small
-        >BankSense AI &nbsp; / &nbsp; Mihir Milind Ughade &nbsp; · &nbsp; Public
-        CFPB data</small
+        >BankSense AI &nbsp; / &nbsp; Mihir Milind Ughade &nbsp; · &nbsp;
+        <a href="https://github.com/mihir0804/BankSense-AI/tree/main/validation"
+          >Model validation</a
+        >
+        · <a href="https://github.com/mihir0804/BankSense-AI">GitHub</a></small
       >
     </footer>
   </main>
   <script>
     /*ENGINE*/
     /*ANALYST*/
-    const data = SNAPSHOT_PLACEHOLDER;
+    const baseline = SNAPSHOT_PLACEHOLDER;
+    let data = baseline,
+      storageKey = "banksense1";
     const backend = null /*BACKEND*/;
     let focusId = null;
 
@@ -479,7 +1046,7 @@
       notes = {},
       stored = true;
     try {
-      notes = JSON.parse(localStorage.getItem("banksense1") || "{}");
+      notes = JSON.parse(localStorage.getItem(storageKey) || "{}");
     } catch {
       stored = false;
     }
@@ -492,7 +1059,7 @@
       e.preventDefault();
       const q = $("question").value.trim();
       if (!q) return;
-      const reply = analyst.answer(q, r, focusId);
+      const reply = analyst.answer(q, r, focusId, $("company").value);
       focusId = reply.context;
       const box = $("dialogue"),
         title = document.createElement("b"),
@@ -500,6 +1067,12 @@
       title.textContent = q;
       text.textContent = reply.text;
       box.append(title, text);
+      if (reply.context) {
+        const inspect = document.createElement("button");
+        inspect.textContent = "Inspect this case ↗";
+        inspect.onclick = () => goCase(reply.context);
+        box.append(inspect);
+      }
       box.scrollTop = box.scrollHeight;
       $("question").value = "";
     };
@@ -512,6 +1085,124 @@
       focusId = null;
       $("dialogue").replaceChildren();
     };
+    const drafts = new Map();
+    const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    function goCase(id) {
+      const a = r.alerts.find((x) => x.id === id);
+      if (!a) return;
+      $("company").value = a.b;
+      $("state").value = "All statuses";
+      active = a;
+      focusId = a.id;
+      render();
+      $("reviews").scrollIntoView();
+    }
+    let spotIndex = 0;
+    function spotlight() {
+      const cards = r.alerts.slice().sort((a, b) => b.excess - a.excess);
+      if (!cards.length) {
+        $("spot").textContent = "No exceptions at the selected threshold.";
+        return;
+      }
+      const a = cards[spotIndex % cards.length];
+      const v = r.tests.filter((x) => x.b === a.b);
+      const yMax = Math.max(...v.map((x) => Math.max(x.actual, x.expected)), 1);
+      const y = (n) => 140 - (130 * n) / yMax;
+      const marks = v
+        .map(
+          (x, i) =>
+            '<rect x="' +
+            (i * 16 + 1) +
+            '" y="' +
+            y(x.actual) +
+            '" width="11" height="' +
+            (140 - y(x.actual)) +
+            '" rx="2" style="animation-delay:' +
+            i * 13 +
+            'ms" fill="' +
+            (x.date === a.date ? "#ffba70" : "#7ad1b4") +
+            '"><title>' +
+            date(x.date) +
+            " · " +
+            x.actual +
+            " complaints</title></rect>",
+        )
+        .join("");
+      const curve = v
+        .map((x, i) => i * 16 + 6.5 + "," + y(x.expected))
+        .join(" ");
+      $("spot").innerHTML =
+        '<div class="row"><span class="eyebrow">By excess volume · ' +
+        (spotIndex + 1) +
+        " / " +
+        cards.length +
+        '</span><div><button id="prevCard" aria-label="Previous investigation">←</button> <button id="nextCard" aria-label="Next investigation">→</button></div></div><h2>' +
+        esc(a.b) +
+        '</h2><div class="legend"><strong>' +
+        a.actual +
+        "</strong><small>received on " +
+        date(a.date) +
+        " · " +
+        dec(a.expected) +
+        ' expected</small></div><svg viewBox="0 0 448 167" role="img" aria-label="Four weeks of observed counts and ridge estimates"><path d="M0 10H448 M0 75H448 M0 140H448" stroke="#ffffff33"/>' +
+        marks +
+        '<polyline points="' +
+        curve +
+        '" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="4 3"/><g font-size="12" fill="#d7eee7"><text y="161">' +
+        date(v[0].date) +
+        '</text><text x="224" y="161" text-anchor="middle">– – Expected</text><text x="447" y="161" text-anchor="end">' +
+        date(v[27].date) +
+        '</text></g></svg><div class="row divider"><small>' +
+        esc(a.drivers[0]?.issue || "Review issue mix") +
+        '</small><button id="openCard">Inspect ↗</button></div>';
+      $("prevCard").onclick = () => {
+        spotIndex = (spotIndex + cards.length - 1) % cards.length;
+        spotlight();
+        $("prevCard").focus({ preventScroll: true });
+      };
+      $("nextCard").onclick = () => {
+        spotIndex = (spotIndex + 1) % cards.length;
+        spotlight();
+        $("nextCard").focus({ preventScroll: true });
+      };
+      $("openCard").onclick = () => goCase(a.id);
+    }
+    function scrollEffects() {
+      const h = document.documentElement;
+      $("progress").style.transform =
+        "scaleX(" +
+        Math.min(1, scrollY / Math.max(1, h.scrollHeight - innerHeight)) +
+        ")";
+      if (!lessMotion.matches && innerWidth > 760)
+        $("spot").style.transform =
+          "translateY(" + Math.min(24, scrollY * 0.065) + "px)";
+      else $("spot").style.transform = "";
+      let current = Array.from(document.querySelectorAll("nav a"))
+        .filter(
+          (a) =>
+            $(a.hash.slice(1)).getBoundingClientRect().top < innerHeight * 0.4,
+        )
+        .pop();
+      for (const a of document.querySelectorAll("nav a"))
+        a.classList.toggle("current", a === current);
+    }
+    addEventListener("scroll", scrollEffects, { passive: true });
+    addEventListener("resize", scrollEffects);
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries)
+            if (e.isIntersecting) {
+              e.target.classList.add("reveal");
+              observer.unobserve(e.target);
+            }
+        },
+        { rootMargin: "0px 0px 30px" },
+      );
+      document
+        .querySelectorAll("#monitor,.chapter,#walk,#assistant,#reviews,#method")
+        .forEach((el) => observer.observe(el));
+    }
     const statusOf = (a) => notes[a.id]?.state || "Open";
     function run() {
       r = analyze(data, +$("threshold").value);
@@ -559,6 +1250,8 @@
             (r.season <= r.lag ? "four-week weekday mean" : "previous week") +
             " was more accurate. Prefer it for volume planning.") +
         " The queue uses ridge residuals for investigation. No verified incident labels are available to measure alert precision.</p>";
+      spotIndex = 0;
+      spotlight();
       render();
     }
     function render() {
@@ -576,7 +1269,7 @@
           r.banks.size + " companies · 84 days",
         ],
         ["Monitored companies", r.cohort.length, "Qualified on first 28 days"],
-        ["Flagged company-days", r.alerts.length, "Company-day exceptions"],
+        ["Flagged company-days", r.alerts.length, "Dates counted per company"],
         [
           "Awaiting action",
           r.alerts.filter((a) => statusOf(a) !== "Closed").length,
@@ -603,8 +1296,10 @@
           ),
         ];
       });
-      const top =
+      const top = Math.max(
+          1,
           Math.ceil(Math.max(...series.flatMap((s) => s.slice(1))) / 4) * 4,
+        ),
         X = (i) => 45 + 34 * i,
         Y = (v) => 174 - (v * 154) / top;
       $("plot").innerHTML =
@@ -659,6 +1354,38 @@
           )
           .join("") +
         "</svg>";
+      $("scope").textContent = b || "All monitored companies";
+      $("readout").textContent =
+        "Select a point to see daily counts. Choose an orange point to inspect its highest-scoring flag.";
+      $("plot")
+        .querySelectorAll("circle")
+        .forEach((point, i) => {
+          const [d, n, p] = series[i],
+            a = all.find((x) => x.date === d);
+          const description =
+            date(d) +
+            " · " +
+            n +
+            " received · " +
+            dec(p) +
+            " expected" +
+            (a ? " · Inspect " + a.b : "");
+          const hover = () => ($("readout").textContent = description);
+          point.setAttribute("tabindex", "0");
+          point.setAttribute("role", "button");
+          point.setAttribute("aria-label", description);
+          point.onfocus = point.onmouseenter = hover;
+          point.onclick = () => {
+            hover();
+            if (a) goCase(a.id);
+          };
+          point.onkeydown = (e) => {
+            if (["Enter", " "].includes(e.key)) {
+              e.preventDefault();
+              point.onclick();
+            }
+          };
+        });
       $("forecast").textContent =
         "Day after snapshot · ridge estimate " +
         dec(r.next.filter((a) => !b || a.b === b).reduce((s, a) => s + a.n, 0));
@@ -691,6 +1418,7 @@
         (e) =>
           (e.onclick = () => {
             active = items[+e.dataset.i];
+            focusId = active.id;
             render();
             if (innerWidth < 801) $("evidence").scrollIntoView();
           }),
@@ -751,6 +1479,17 @@
         '</select><button class="primary" id="save">Save review</button></div><small id="receipt" role="status">' +
         (memo.time ? "Last saved " + esc(memo.time) : "") +
         "</small>";
+      if (drafts.has(a.id)) {
+        const saved = drafts.get(a.id);
+        $("note").value = saved.note;
+        $("action").value = saved.state;
+        $("receipt").textContent = "Unsaved draft";
+      }
+      $("note").oninput = $("action").onchange = () => {
+        drafts.set(a.id, { note: $("note").value, state: $("action").value });
+        $("receipt").textContent =
+          "Unsaved draft · save before leaving this page";
+      };
       $("save").onclick = async () => {
         if ($("action").value === "Closed" && !$("note").value.trim()) {
           $("receipt").textContent = "Add a reason to close this review.";
@@ -777,6 +1516,7 @@
             if (!res.ok)
               throw Error("Save failed. Reload to check the latest version.");
             notes[a.id] = await res.json();
+            drafts.delete(a.id);
             render();
           } catch (err) {
             $("message").textContent = err.message;
@@ -785,8 +1525,9 @@
           return;
         }
         notes[a.id] = decision;
+        drafts.delete(a.id);
         try {
-          localStorage.setItem("banksense1", JSON.stringify(notes));
+          localStorage.setItem(storageKey, JSON.stringify(notes));
         } catch {
           stored = false;
           $("message").textContent = "Session only. Export before closing.";
@@ -862,11 +1603,94 @@
       $("message").textContent = "Fitting 29 daily models…";
       setTimeout(run, 100);
     };
-    $("state").onchange = $("company").onchange = render;
-    $("threshold").onchange = run;
-    $("company").innerHTML =
-      '<option value="">All monitored companies</option>';
-    run();
-    for (let a of r.cohort) $("company").add(new Option(a.b, a.b));
+    $("state").onchange = render;
+    $("company").onchange = () => {
+      focusId = null;
+      render();
+    };
+    $("reset").onclick = () => {
+      $("company").value = "";
+      $("state").value = "All statuses";
+      focusId = null;
+      render();
+    };
+    $("threshold").onchange = () => {
+      focusId = null;
+      run();
+    };
+    function startView() {
+      $("company").innerHTML =
+        '<option value="">All monitored companies</option>';
+      $("state").selectedIndex = 0;
+      active = null;
+      focusId = null;
+      $("clearChat").click();
+      run();
+      for (const a of r.cohort) $("company").add(new Option(a.b, a.b));
+      $("batchTitle").textContent =
+        (backend
+          ? "Private review desk"
+          : data === baseline
+            ? "CFPB snapshot"
+            : "n8n batch") +
+        " · " +
+        date(r.days[0]) +
+        " – " +
+        date(r.days[83]) +
+        " " +
+        r.days[83].slice(0, 4);
+    }
+    startView();
+    if (
+      !backend &&
+      location.protocol.startsWith("http") &&
+      data.total === 25956 &&
+      r.days[83] === "2026-11-15"
+    ) {
+      $("period").hidden = false;
+      $("period").onchange = async () => {
+        const select = $("period"),
+          prev = data === baseline ? "case" : "batch";
+        if (drafts.size) {
+          select.value = prev;
+          $("message").textContent =
+            "Save your draft before switching periods.";
+          return;
+        }
+        select.disabled = true;
+        try {
+          let current = baseline;
+          if (select.value === "batch") {
+            const res = await fetch("./latest.json", { cache: "no-store" });
+            if (!res.ok) throw Error("Dataset unavailable");
+            current = await res.json();
+            if (
+              !current.source?.startsWith(
+                "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/",
+              ) ||
+              current.total !== 26111 ||
+              analyze(current).days[83] !== "2026-11-17"
+            )
+              throw Error("Unexpected data");
+          }
+          if (drafts.size) throw Error("New draft");
+          data = current;
+          storageKey = data === baseline ? "banksense1" : "banksense-20261117";
+          try {
+            notes = JSON.parse(localStorage.getItem(storageKey) || "{}");
+          } catch {
+            notes = {};
+            stored = false;
+          }
+          startView();
+        } catch (e) {
+          select.value = prev;
+          $("message").textContent =
+            "Could not switch periods. Your existing view is unchanged.";
+        } finally {
+          select.disabled = false;
+        }
+      };
+    }
   </script>
 </html>
