@@ -4,7 +4,7 @@
 
 ## A 60-second walkthrough
 
-1. Open the [public dashboard](https://mihir0804.github.io/BankSense-AI/BankSense.html?v=3). The public data ends on 15 November 2026. This date is fixed so every reviewer can repeat the analysis.
+1. Open the [public dashboard](https://mihir0804.github.io/BankSense-AI/BankSense.html?v=4). The public data ends on 15 November 2026. This date is fixed so every reviewer can repeat the analysis.
 2. Ask **Why was Synchrony flagged?** On 6 November, the company received 59 complaints. Ridge regression estimated 33.8. Fees or interest rose to 17 complaints against 6.5 on an average of the four earlier Fridays.
 3. Ask **What should I check next?** The analyst retains the selected case. Check the billing calendar and recent fee changes. The category increase alone cannot establish the cause.
 4. Filter the chart to Synchrony Financial. Find the review card, record a non-sensitive investigation note and export the queue. Public reviews are browser-local.

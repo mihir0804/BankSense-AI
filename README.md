@@ -1,6 +1,6 @@
 # BankSense AI | Credit card complaint monitoring
 
-[Open live demo](https://mihir0804.github.io/BankSense-AI/BankSense.html?v=3) · [Read the case study](CASE-STUDY.md) · [Run the private workflow](GUIDE.md)
+[Open live demo](https://mihir0804.github.io/BankSense-AI/BankSense.html?v=4) · [Read the case study](CASE-STUDY.md) · [Run the private workflow](GUIDE.md)
 **Historical evaluation** · [93,333 complaints across four periods](validation/README.md) · 1,932 company-day forecasts · 45 review flags. The public demo shows the final period.
 
 
@@ -64,3 +64,9 @@ Ridge mean absolute error was 3.52 complaints per company-day compared with 3.46
 ## Verification
 
 Run node test.js for data checks, finite predictions, alert consistency and time ordering. The included runs folder contains real output. Running node agent.js with unchanged inputs reports Already processed. Review engine.js for model and recommendation logic, template.html for dashboard behaviour, and refresh.py for source ingestion.
+
+## Photography
+
+The photos illustrate the review process. They do not identify complainants or depict events from the dataset.
+
+[Financial district](https://www.pexels.com/photo/high-rise-buildings-2132660/) · [Card payment](https://www.pexels.com/photo/a-person-using-her-laptop-while-holding-a-credit-card-7191163/) · [Reviewing a chart](https://www.pexels.com/photo/woman-in-a-beige-jacket-analyzing-the-graph-on-her-laptop-7173026/) · [Discussing a report](https://www.pexels.com/photo/an-agent-showing-documents-to-his-client-7821671/) · [Pexels license](https://www.pexels.com/license/)
