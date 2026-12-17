@@ -1,0 +1,55 @@
+name: Daily complaint checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/complaints.yml']
+permissions:
+  contents: read
+concurrency:
+  group: banksense-refresh
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: analyst
+          POSTGRES_DB: banksense_test
+          POSTGRES_PASSWORD: ephemeral-test-only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U analyst" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate source, model and database
+        env:
+          DATABASE_URL: postgres://analyst:ephemeral-test-only@127.0.0.1:5432/banksense_test
+        run: |
+          npm ci --ignore-scripts
+          python3 -m unittest test_refresh
+          npm test
+          node validate.js --check
+          npm run integration
+      - name: Generate a fresh report in the temporary runner
+        run: |
+          python3 refresh.py
+          node agent.js
+          mkdir -p report
+          cp BankSense.html snapshot.json report/
+          cp "$(ls -td runs/*/ | head -1)brief.md" report/
+          cat report/brief.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: complaint-report
+          path: report/
+          retention-days: 14
