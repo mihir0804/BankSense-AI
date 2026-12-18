@@ -1,6 +1,8 @@
 # BankSense AI | Credit card complaint monitoring
 
 [Open live demo](https://mihir0804.github.io/BankSense-AI/BankSense.html?v=5) · [Read the case study](CASE-STUDY.md) · [Run the private workflow](GUIDE.md)
+[Performance tests, AI governance and pilot checklist](PILOT.md) · [Power BI query](Management.pq) · [Management dataset](management.csv)
+
 **Historical evaluation** · [93,333 complaints across four periods](validation/README.md) · 1,932 company-day forecasts · 45 review flags. The public demo shows the final period.
 
 

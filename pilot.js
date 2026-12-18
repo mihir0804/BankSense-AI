@@ -1,0 +1,14 @@
+const analyze=require("./engine"), assert=require("node:assert/strict");
+const seed=require("./snapshot.json");
+const base=analyze(seed);
+const b=base.cohort[0].b, d=base.days[83];
+const initial=base.tests.find(x=>x.b===b&&x.date===d);
+const altered=structuredClone(seed);
+altered.rows.push([d,"Credit card",b,"Synthetic fee discrepancy",100]);
+altered.total+=100;
+const after=analyze(altered);
+const flag=after.alerts.find(x=>x.b===b&&x.date===d);
+assert(flag && flag.expected===initial.expected && flag.actual===initial.actual+100);
+assert.equal(flag.drivers[0].issue,"Synthetic fee discrepancy");
+assert.deepEqual(analyze(seed).alerts,base.alerts);
+console.log("PASS synthetic fee spike", b,d,initial.actual,flag.actual,flag.expected);

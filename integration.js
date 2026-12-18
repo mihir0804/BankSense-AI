@@ -31,6 +31,14 @@ async function test() {
     });
   try {
     assert.equal((await fetch(url)).status, 401);
+    const readPage=()=>fetch(url,{headers:{authorization:auth}});
+    const first=await readPage(), second=await readPage();
+    const nonce=res=>res.headers.get("content-security-policy").match(/nonce-([^']+)/)[1];
+    assert.notEqual(nonce(first),nonce(second));
+    assert((await first.text()).includes('<script nonce="'+nonce(first)+'">'));
+    assert.equal(second.headers.get("referrer-policy"),"no-referrer");
+    assert.equal((await fetch(url+"/review",{method:"POST",headers:{authorization:auth,origin:"https://example.invalid","content-type":"application/json"},body:"{}"})).status,403);
+    console.log("PASS: script nonces, referrer policy and cross-origin denial");
     assert.equal((await send("/jobs/refresh", auth)).status, 401);
     const run = await (await send("/jobs/refresh", "Bearer " + job)).json();
     assert.equal(run.inserted, false);

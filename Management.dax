@@ -1,0 +1,11 @@
+Complaints = SUM(Management[Received])
+
+Review flags = SUM(Management[Flag])
+
+Flagged share = DIVIDE([Review flags], COUNTROWS(Management))
+
+Blend MAE = AVERAGEX(Management, ABS(Management[Received] - Management[Blend]))
+
+Ridge MAE = AVERAGEX(Management, ABS(Management[Received] - Management[Ridge]))
+
+Forecast units = SUM(Management[Blend])

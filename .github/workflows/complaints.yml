@@ -39,13 +39,15 @@ jobs:
           python3 -m unittest test_refresh
           npm test
           node validate.js --check
+          node pilot.js
           npm run integration
       - name: Generate a fresh report in the temporary runner
         run: |
           python3 refresh.py
           node agent.js
+          node management.js snapshot.json
           mkdir -p report
-          cp BankSense.html snapshot.json report/
+          cp BankSense.html snapshot.json management.csv Management.pq Management.dax report/
           cp "$(ls -td runs/*/ | head -1)brief.md" report/
           cat report/brief.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4

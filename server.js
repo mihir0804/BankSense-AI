@@ -131,7 +131,21 @@ async function launch(port = 8080, fetchData = download) {
   const bundled = JSON.parse(read("snapshot.json"));
   await ingest(bundled);
   let busy = false;
+  // Concurrent status readers can share one in-flight query. Never cache a finished result.
+  let pending;
+  function readStatus() {
+    if (!pending) pending = history(db).finally(() => { pending = undefined; });
+    return pending;
+  }
+  const origin=process.env.PUBLIC_ORIGIN;
+  if(origin && (!origin.startsWith("https://") || new URL(origin).origin!==origin))
+    throw Error("PUBLIC_ORIGIN must be an HTTPS origin without a path");
   const server = http.createServer(async (req, res) => {
+    const nonce=crypto.randomBytes(24).toString("base64");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'");
+    res.setHeader("X-Content-Type-Options","nosniff");
+    res.setHeader("Referrer-Policy","no-referrer");
+    res.setHeader("Permissions-Policy","camera=(), microphone=(), geolocation=()");
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Frame-Options", "DENY");
     function reply(status, body) {
@@ -185,7 +199,7 @@ async function launch(port = 8080, fetchData = download) {
         return reply(401, { error: "Sign in" });
       }
       if (req.method === "GET" && req.url === "/operations")
-        return reply(200, await history(db));
+        return reply(200, await readStatus());
       if (req.method === "GET" && req.url === "/") {
         const run = (
           await db.query(
@@ -213,6 +227,8 @@ async function launch(port = 8080, fetchData = download) {
         const log = panel(await history(db));
         const html = template
           .replace('<div id="metrics"', () => log + '<div id="metrics"')
+          .replace("<script>",'<script nonce="'+nonce+'">document.getElementById("printSummary").onclick=()=>window.print();')
+          .replace('onclick="print()"','id="printSummary"')
           .replace("/*ENGINE*/", () => engine)
           .replace("/*ANALYST*/", () => nlp)
           .replace("null /*BACKEND*/", () =>
@@ -226,9 +242,10 @@ async function launch(port = 8080, fetchData = download) {
         if (account.role !== "analyst")
           return reply(403, { error: "Read only" });
         if (
+          req.headers["sec-fetch-site"] === "cross-site" ||
           req.headers["content-type"] !== "application/json" ||
           (req.headers.origin &&
-            req.headers.origin !== "http://" + req.headers.host)
+            req.headers.origin !== (origin || "http://" + req.headers.host))
         )
           return reply(403, { error: "Invalid origin or content type" });
         let content = "";

@@ -1,0 +1,13 @@
+services:
+  app:
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set the approved HTTPS origin}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    read_only: true
+    tmpfs: ["/tmp"]
+  db:
+    restart: unless-stopped
+  n8n:
+    restart: unless-stopped
